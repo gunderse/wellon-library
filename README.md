@@ -4,11 +4,11 @@ Ouldeon's library of Wellon games. Each book on his shelf is a published Wellon 
 
 Plan: https://claude.ai/artifact/3UW6SaiEQmmJ77NpmSK2kN
 
-## What's here (v0.1.0)
+## What's here (v0.2.0)
 
 - The door of twelve knots, which light as the library loads; touching it opens the library and starts the music.
 - The library: a shelf of six books (four live games, two sealed), Ouldeon in his medallion, visitors from the cast who drop by, captions for every line.
-- The open book: the game's own key art, a line from its main character, Ouldeon's epigraph, how it plays, and the wax seal that reads Begin.
+- The open book: three spreads with ribbon tabs and page turns. Title (key art, a line from the book's hero, Ouldeon's epigraph, an overview), Overview (the tale, how it plays, key facts) and Characters (heroes, wanderers or acts, and the bosses), with the wax seal that reads Begin on every spread. Every description is drawn from the game's own text.
 - Music: Ouldeon Theme in the room, and a preview of each game's music while its book is open. Music dips while someone speaks.
 - Works on phone, tablet and computer; installs as an app; plays offline once visited.
 

@@ -4,7 +4,7 @@ import { CAST, LINES, VISITS, IDLE } from './lines.js';
 import { emblem } from './emblems.js';
 import * as A from './audio.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -105,6 +105,7 @@ function buildShelf() {
     el.className = `spine ${b.status}`; el.dataset.id = b.id; el.style.setProperty('--w', [1, 0.92, 1.08, 0.96, 0.9, 0.84][i]);
     el.style.setProperty('--h', [1, 0.95, 0.98, 0.92, 0.9, 0.86][i]);
     el.setAttribute('aria-label', b.status === 'sealed' ? `${b.title}, sealed` : `Open ${b.title}`);
+    el.style.setProperty('--fs', Math.min(0.06, 0.56 / (b.title.length * 0.53)).toFixed(4));
     el.innerHTML = spineMarkup(b);
     el.addEventListener('pointerenter', () => { if (!state.open) A.sfx.slide(); });
     el.addEventListener('click', () => (b.status === 'sealed' ? sealed(el, b) : openBook(b.id)));
@@ -184,40 +185,92 @@ function motes() {
 }
 
 // ---------------- The open book ----------------
+// Six pages, shown as three spreads (title, overview, characters) or one page at a time on tall screens.
+const TABS = [['Title', 0], ['Overview', 2], ['Characters', 4]];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function people(group, cls = '') {
+  if (!group) return '';
+  const n = group.items.length;
+  return `<h3>${esc(group.title)}</h3><ul class="folk n${n} ${group.tall ? 'tall' : ''} ${cls}">${group.items.map((p) => `
+    <li><span class="fp"><img src="${p.img}" alt="" loading="lazy"></span><span class="ft"><b>${esc(p.name)}</b><i>${esc(p.line)}</i></span></li>`).join('')}</ul>`;
+}
+function acts(group) {
+  return `<h3>${esc(group.title)}</h3><ol class="acts">${group.items.map(([n, t, g]) => `<li><span class="an">${n}</span><span class="at"><b>${esc(t)}</b><i>${esc(g)}</i></span></li>`).join('')}</ol>`;
+}
+function pagesFor(b) {
+  const who = CAST[b.voice];
+  return [
+    // 0: the plate and a word from the book's hero
+    `<div class="plate"><img src="${b.plate}" alt=""></div>
+     <button class="margin" aria-label="Hear ${who.name}">
+       <span class="mp"><img src="${who.portrait}" alt=""><img class="ring" src="art/ui/ui-ring-gold.webp" alt=""></span>
+       <span class="mq"><q>${esc(LINES[b.margin[0]][1])}</q><b>${who.name}</b></span>
+     </button>`,
+    // 1: the title page
+    `<p class="kind">${esc(b.kind)}</p><h2>${esc(b.title)}</h2><img class="rule" src="art/ui/ui-rule.webp" alt="">
+     <blockquote>${esc(LINES[b.select][1])}<cite>Ouldeon</cite></blockquote>
+     <p class="ov">${esc(b.overview)}</p>`,
+    // 2: the tale
+    `<h3>The tale</h3><div class="tale">${b.tale.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+     <dl class="facts">${b.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`,
+    // 3: how it plays
+    `<h3>How it plays</h3><ul class="feat">${b.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+     <p class="devices">Plays on ${b.devices.join(' \u00b7 ')}</p>`,
+    // 4 and 5: who you meet
+    people(b.cast),
+    b.acts ? acts(b.acts) : people(b.foes, 'foes')
+  ];
+}
 function bookMarkup(b) {
-  const who = CAST[b.cast];
+  const pages = pagesFor(b);
   return `
   <button class="close" aria-label="Close the book"><img src="art/ui/ui-close.webp" alt=""></button>
-  <div class="page left" data-p="0">
-    <div class="plate"><img src="${b.plate}" alt=""></div>
-    <button class="margin" aria-label="Hear ${who.name}">
-      <span class="mp"><img src="${who.portrait}" alt=""><img class="ring" src="art/ui/ui-ring-gold.webp" alt=""></span>
-      <span class="mq"><q>${LINES[b.margin[0]][1]}</q><b>${who.name}</b></span>
-    </button>
-    <button class="turn next" aria-label="Turn the page">Turn the page \u203A</button>
+  <nav class="ribbons" aria-label="Chapters">${TABS.map(([t, p], i) => `<button class="rib r${i}" data-go="${p}"><span>${t}</span></button>`).join('')}</nav>
+  <div class="pages">
+    ${pages.map((html, i) => `<section class="page p${i} ${i % 2 ? 'right' : 'left'}" data-p="${i}"><div class="pc">${html}</div><span class="folio">${i + 1}</span></section>`).join('')}
+    <div class="leaf" aria-hidden="true"></div>
   </div>
-  <div class="page right" data-p="1">
-    <p class="kind">${b.kind}</p>
-    <h2>${b.title}</h2>
-    <img class="rule" src="art/ui/ui-rule.webp" alt="">
-    <blockquote>${LINES[b.select][1]}<cite>Ouldeon</cite></blockquote>
-    <p class="how">${b.how}</p>
-    <p class="devices">Plays on ${b.devices.join(' \u00b7 ')}</p>
-    <button class="turn prev" aria-label="Back a page">\u2039 Back</button>
+  <div class="foot">
+    <button class="turn prev" aria-label="Previous page"><span>\u2039</span></button>
     <a class="begin" href="${b.url}"><span>Begin</span></a>
+    <button class="turn next" aria-label="Next page"><span>\u203A</span></button>
   </div>`;
 }
 function sizeBook() {
   const book = $('#book'); if (!book) return;
   const short = document.body.classList.contains('short');
   const capH = cap.offsetHeight || 90;
-  const W = short ? innerWidth - cap.offsetWidth - 54 : innerWidth - 24, H = short ? innerHeight - 24 : innerHeight - capH - 40;
+  const W = short ? innerWidth - cap.offsetWidth - 54 : innerWidth - 24, H = (short ? innerHeight - 30 : innerHeight - capH - 58) / 1.09;
   const spread = W / H > 1.05 && (W >= 560 || short);
   let bw, bh;
   if (spread) { bw = Math.min(W, H * 1.5, 1180); bh = bw / 1.5; }
-  else { bh = Math.min(H, W / 0.62, 780); bw = bh * 0.62; }
+  else { bh = Math.min(H, W / 0.64, 800); bw = bh * 0.64; }
   book.style.setProperty('--bw', `${Math.round(bw)}px`); book.style.setProperty('--bh', `${Math.round(bh)}px`);
+  $('#bookLayer').style.setProperty('--bhv', `${Math.round(bh)}px`);
+  const was = book.classList.contains('single');
   book.classList.toggle('single', !spread);
+  if (was !== !spread) showPage(state.page, false);
+}
+const pageCount = 6;
+function showPage(p, animate = true) {
+  const book = $('#book'); if (!book) return;
+  const single = book.classList.contains('single');
+  if (!single) p -= p % 2;
+  p = Math.max(0, Math.min(pageCount - (single ? 1 : 2), p));
+  const old = state.page; state.page = p;
+  const apply = () => {
+    book.dataset.page = p;
+    book.querySelectorAll('.page').forEach((el) => {
+      const i = +el.dataset.p; el.classList.toggle('on', single ? i === p : i === p || i === p + 1);
+    });
+    book.querySelectorAll('.rib').forEach((r) => r.classList.toggle('on', single ? +r.dataset.go === p - (p % 2) : +r.dataset.go === p));
+    book.querySelector('.prev').disabled = p === 0;
+    book.querySelector('.next').disabled = p >= pageCount - (single ? 1 : 2);
+  };
+  if (!animate || reduced || old === p) { apply(); return; }
+  const leaf = book.querySelector('.leaf'); const fwd = p > old;
+  leaf.className = `leaf ${single ? 's' : 'd'} ${fwd ? 'fwd' : 'back'}`; void leaf.offsetWidth; leaf.classList.add('go');
+  A.sfx.page(); setTimeout(apply, 260); setTimeout(() => { leaf.className = 'leaf'; }, 620);
 }
 function openBook(id) {
   const b = BOOKS.find((x) => x.id === id); if (!b || b.status !== 'published') return;
@@ -225,27 +278,42 @@ function openBook(id) {
   state.open = b; state.page = 0;
   const spine = $(`.spine[data-id="${id}"]`); spine && spine.classList.add('out');
   const layer = $('#bookLayer'); layer.hidden = false;
-  layer.innerHTML = `<div id="book" class="book" role="dialog" aria-modal="true" aria-label="${b.title}" data-page="0">${bookMarkup(b)}</div>`;
+  layer.innerHTML = `<div id="book" class="book" role="dialog" aria-modal="true" aria-label="${esc(b.title)}">${bookMarkup(b)}</div>`;
   const book = $('#book');
-  book.style.setProperty('--base', b.leather.base); book.style.setProperty('--dark', b.leather.dark);
-  sizeBook();
-  requestAnimationFrame(() => { layer.classList.add('show'); });
-  A.sfx.thud(); setTimeout(() => A.sfx.page(), reduced ? 0 : 450);
+  const L = b.leather;
+  for (const [k, v] of Object.entries({ base: L.base, dark: L.dark, tool: L.tool, band: L.band })) book.style.setProperty(`--${k}`, v);
+  sizeBook(); showPage(0, false);
+  // Fly out of the shelf: start at the spine and grow into place
+  if (spine && !reduced) {
+    const s = spine.getBoundingClientRect(); const r = book.getBoundingClientRect();
+    const dx = s.left + s.width / 2 - (r.left + r.width / 2), dy = s.top + s.height / 2 - (r.top + r.height / 2);
+    book.style.setProperty('--from', `translate(${dx}px, ${dy}px) scale(${Math.max(0.08, s.height / r.height * 0.9)}) rotateY(70deg)`);
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
+  A.sfx.slide(); setTimeout(() => A.sfx.thud(), reduced ? 0 : 520); setTimeout(() => A.sfx.page(), reduced ? 0 : 780);
   A.playPreview(b.preview);
   const n = (state.opens[id] = (state.opens[id] || 0) + 1);
   say(n === 1 ? b.select : b.margin[(n - 2) % 2]);
   if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
   book.querySelector('.close').addEventListener('click', closeBook);
   book.querySelector('.margin').addEventListener('click', () => {
-    const k = b.margin[book.dataset.m === '1' ? 1 : 0]; say(k);
-    book.dataset.m = book.dataset.m === '1' ? '0' : '1';
-    book.querySelector('.mq q').textContent = LINES[b.margin[book.dataset.m === '1' ? 1 : 0]][1];
+    const m = book.dataset.m === '1' ? 1 : 0; say(b.margin[m]);
+    book.dataset.m = m ? '0' : '1';
+    book.querySelector('.mq q').textContent = LINES[b.margin[m ? 0 : 1]][1];
   });
-  book.querySelectorAll('.turn').forEach((t) => t.addEventListener('click', () => turn(t.classList.contains('next') ? 1 : 0)));
+  book.querySelector('.prev').addEventListener('click', () => { activity(); showPage(state.page - (book.classList.contains('single') ? 1 : 2)); });
+  book.querySelector('.next').addEventListener('click', () => { activity(); showPage(state.page + (book.classList.contains('single') ? 1 : 2)); });
+  book.querySelectorAll('.rib').forEach((r) => r.addEventListener('click', () => { activity(); showPage(+r.dataset.go); }));
   book.querySelector('.begin').addEventListener('click', (e) => { e.preventDefault(); begin(b); });
+  // Swipe to turn pages
+  let sx = null;
+  book.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+  book.addEventListener('pointerup', (e) => {
+    if (sx === null) return; const d = e.clientX - sx; sx = null;
+    if (Math.abs(d) > 50 && !e.target.closest('button,a')) { const st = book.classList.contains('single') ? 1 : 2; showPage(state.page + (d < 0 ? st : -st)); }
+  });
   if (state.kbd) setTimeout(() => book.querySelector('.close').focus({ preventScroll: true }), 50);
 }
-function turn(p) { const book = $('#book'); if (!book) return; state.page = p; book.dataset.page = p; A.sfx.page(); activity(); }
 function closeBook() {
   if (!state.open) return; activity();
   const id = state.open.id; state.open = null;
@@ -253,11 +321,12 @@ function closeBook() {
   $(`.spine[data-id="${id}"]`)?.classList.remove('out');
   A.stopPreview(); A.sfx.thud(); say('book-close');
   history.replaceState(null, '', location.pathname + location.search);
-  setTimeout(() => { if (!state.open) { layer.hidden = true; layer.innerHTML = ''; } }, reduced ? 0 : 450);
-  $(`.spine[data-id="${id}"]`)?.focus({ preventScroll: true });
+  setTimeout(() => { if (!state.open) { layer.hidden = true; layer.innerHTML = ''; } }, reduced ? 0 : 650);
+  if (state.kbd) $(`.spine[data-id="${id}"]`)?.focus({ preventScroll: true });
 }
 async function begin(b) {
-  A.sfx.seal(); $('#flare').classList.remove('go'); void $('#flare').offsetWidth; $('#flare').classList.add('go');
+  A.sfx.seal(); $('#book .begin').classList.add('pressed');
+  $('#flare').classList.remove('go'); void $('#flare').offsetWidth; $('#flare').classList.add('go');
   sessionStorage.setItem('lib-left', b.id);
   const spoken = say(b.begin);
   await Promise.race([spoken, wait(3200)]);
@@ -298,6 +367,7 @@ addEventListener('keydown', (e) => {
   state.kbd = true;
   if (!state.inRoom) { if (e.key === 'Enter' || e.key === ' ') enter(); return; }
   if (e.key === 'Escape' && state.open) closeBook();
+  if (state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const st = $('#book').classList.contains('single') ? 1 : 2; showPage(state.page + (e.key === 'ArrowRight' ? st : -st)); return; }
   if (!state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const s = [...document.querySelectorAll('.spine')]; const i = s.indexOf(document.activeElement);
     const n = s[(i + (e.key === 'ArrowRight' ? 1 : -1) + s.length) % s.length]; n.focus(); A.sfx.slide();
@@ -331,4 +401,5 @@ $('#ver').textContent = `v${VERSION}`;
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.endsWith('claudeusercontent.com')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+if (new URLSearchParams(location.search).has('still')) document.body.classList.add('still');
 if (new URLSearchParams(location.search).has('debug')) window.__lib = { state, openBook, closeBook, say, enter };
