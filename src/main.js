@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.0';
+export const VERSION = '0.7.1';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -58,20 +58,21 @@ function buildDoor() {
     const k = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     k.setAttribute('class', 'knot'); k.setAttribute('transform', `translate(${(cx + rx * Math.cos(a)).toFixed(1)} ${(cy + ry * Math.sin(a)).toFixed(1)})`);
     const [name, d] = RUNES[i];
-    k.innerHTML = `<circle class="hit" r="44"/><circle class="glow" r="58"/><g class="rune" transform="scale(1.04)"><circle class="rdisc" r="36"/><path class="rhi" d="${d}" transform="translate(1.6 2)"/><path class="rgroove" d="${d}"/><path class="core" d="${d}"/></g><title>${name}</title>`;
+    // Eric's painted roundel twice: a dimmed copy at rest, and the full copy that lights over it
+    k.innerHTML = `<circle class="hit" r="44"/><image class="glow" href="art/lib/rune-halo.webp" x="-47" y="-47" width="94" height="94"/><image class="rdim" href="art/lib/rune-${i}.webp" x="-37" y="-37" width="74" height="74"/><image class="core" href="art/lib/rune-${i}.webp" x="-37" y="-37" width="74" height="74"/><title>${name}</title>`;
     k.dataset.i = i; k.setAttribute('aria-label', `Rune of ${name}`);
     k.addEventListener('click', (e) => { e.stopPropagation(); tapKnot(i); });
     g.appendChild(k); knots.push(k);
   }
   // Three ember sockets below the ring count the taps of a knock
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.setAttribute('id', 'pips'); p.setAttribute('class', 'pips');
-  p.innerHTML = [-46, 0, 46].map((dx) => `<g class="pip" transform="translate(${cx + dx} ${cy + ry + 120})"><circle class="pglow" r="26"/><circle class="psock" r="12"/></g>`).join('');
+  p.innerHTML = [-52, 0, 52].map((dx) => `<g class="pip" transform="translate(${cx + dx} ${cy + ry + 118})"><circle class="pglow" r="30"/><image class="pempty" href="art/lib/socket.webp" x="-21" y="-21" width="42" height="42"/><image class="plit" href="art/lib/socket-lit.webp" x="-21" y="-21" width="42" height="42"/></g>`).join('');
   g.parentNode.appendChild(p);
 }
 let doorReady = false;
 async function wakeDoor() {
   // Light the knots as the room's art loads (at least a short, steady sequence).
-  const urls = ['art/lib/room.webp', 'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', ...BOOKS.filter((b) => b.plate).map((b) => b.plate)];
+  const urls = ['art/lib/room.webp', 'art/lib/rune-0.webp', 'art/lib/rune-halo.webp', 'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', ...BOOKS.filter((b) => b.plate).map((b) => b.plate)];
   let loaded = 0; const total = urls.length;
   urls.forEach((u) => { const im = new Image(); im.onload = im.onerror = () => loaded++; im.src = u; });
   const step = visited ? 90 : 170;
@@ -198,7 +199,7 @@ function buildShelf() {
   // The Heroes of Wellon: Ouldeon's ledger of character sheets, lying flat at the end of the shelf
   const tome = document.createElement('button');
   tome.className = 'tome'; tome.setAttribute('aria-label', 'Open The Heroes of Wellon');
-  tome.innerHTML = '<img class="tspine" src="art/lib/tome-spine.webp" alt=""><span class="tlabel"><b>The Heroes of Wellon</b></span>';
+  tome.innerHTML = '<img class="tbook" src="art/lib/tome.webp" alt=""><span class="tlabel2"><b>The Heroes<br>of Wellon</b></span>';
   tome.addEventListener('pointerenter', () => { if (!state.open) A.sfx.slide(); });
   tome.addEventListener('click', () => openBook('heroes'));
   shelf.appendChild(tome);
@@ -337,7 +338,7 @@ function sheetArms(h) {
   const nature = `<h4 class="hs-h">Nature</h4><dl class="hs-nature">${h.traits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
   // With a full-length figure, the hero stands beside their gear; without one, the page reads top to bottom
   if (h.figure) return `<div class="hs hs-d has-fig">${runHead(h, 3)}${deed}
-    <div class="hs-arms"><div class="hs-figwrap"><img class="hs-fig" src="${h.figure}" alt="${esc(h.name)}, full length"></div><div class="hs-armscol">${gear}</div></div>${nature}</div>`;
+    <div class="hs-arms"><div class="hs-figwrap"><img class="hs-fig" src="${h.figure}" alt="${esc(h.name)}, full length"></div><div class="hs-armscol">${gear}${nature}</div></div></div>`;
   return `<div class="hs hs-d">${runHead(h, 3)}${deed}${gear}${nature}</div>`;
 }
 function pagesFor(b) {

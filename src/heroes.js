@@ -12,7 +12,7 @@ export const HERO_BOOK = {
 };
 export const SHEETS = [
   {
-    id: 'gideon', name: 'Gideon Castell', title: 'The Last Forestman', portrait: P('gideon'), theme: ['music/heroes/gideon.mp3', 'Gideon\u2019s Childhood'],
+    id: 'gideon', name: 'Gideon Castell', title: 'The Last Forestman', portrait: P('gideon'), figure: 'art/heroes/gideon.webp', theme: ['music/heroes/gideon.mp3', 'Gideon\u2019s Childhood'],
     facts: [['Calling', 'Forestman, archer'], ['Home', 'The forestmen\u2019s village, burned'], ['Height', 'Just under six feet'], ['Sworn to', 'The forestmen\u2019s last quest']],
     quote: 'The forestmen are gone, Reeve. All but one.',
     tale: [
@@ -26,7 +26,7 @@ export const SHEETS = [
     traits: [['Ideal', 'Finish what the forestmen started'], ['Bond', 'The graves he dug'], ['Flaw', 'Believes he was not enough']]
   },
   {
-    id: 'ouldeon', name: 'Ouldeon', title: 'Keeper of the Great Oak', portrait: P('ouldeon'), theme: ['music/ouldeon.mp3', 'Ouldeon Theme'],
+    id: 'ouldeon', name: 'Ouldeon', title: 'Keeper of the Great Oak', portrait: P('ouldeon'), figure: 'art/heroes/ouldeon.webp', theme: ['music/ouldeon.mp3', 'Ouldeon Theme'],
     facts: [['Calling', 'Wizard, teller of tales'], ['Home', 'Inside the Great Oak'], ['Height', 'Under four feet'], ['Age', 'Nobody has managed to learn']],
     quote: 'Good evening. I would tell you what this story is about, but I do not trust you with it yet.',
     tale: [
@@ -52,7 +52,7 @@ export const SHEETS = [
     traits: [['Ideal', 'Say nothing that matters to anyone but Ouldeon'], ['Bond', 'Ouldeon'], ['Flaw', 'Grief, at full size']]
   },
   {
-    id: 'erwin', name: 'Erwin Teluron', title: 'The blacksmith of Dove\u2019s Landing', portrait: P('erwin'), theme: ['music/heroes/erwin.mp3', 'Erwin\u2019s Ember'],
+    id: 'erwin', name: 'Erwin Teluron', title: 'The blacksmith of Dove\u2019s Landing', portrait: P('erwin'), figure: 'art/heroes/erwin.webp', theme: ['music/heroes/erwin.mp3', 'Erwin\u2019s Ember'],
     facts: [['Calling', 'Blacksmith'], ['Home', 'Dove\u2019s Landing'], ['Height', 'Over six and a half feet'], ['Kin', 'Aunt Calla, Uncle Aldric']],
     quote: 'Twenty years at the anvil and the fire never once went out. Point me at the road.',
     tale: [
@@ -66,7 +66,7 @@ export const SHEETS = [
     traits: [['Ideal', 'Steel should outlast the hand that made it'], ['Bond', 'The ember his mother gave him'], ['Flaw', 'Tells people to keep walking when they need to sit down']]
   },
   {
-    id: 'simonus', name: 'Simonus', title: 'The bard', portrait: P('simonus'), theme: ['music/heroes/simonus.mp3', 'Timeless Resonance'],
+    id: 'simonus', name: 'Simonus', title: 'The bard', portrait: P('simonus'), figure: 'art/heroes/simonus.webp', theme: ['music/heroes/simonus.mp3', 'Timeless Resonance'],
     facts: [['Calling', 'Bard'], ['Home', 'None he remembers'], ['Travels with', 'Olenchial (Olen), a scribe'], ['Found', 'In a field, four years ago']],
     quote: 'When I play, people remember who they were. Lovely, isn\u2019t it? Play on, I say.',
     tale: [
@@ -80,7 +80,7 @@ export const SHEETS = [
     traits: [['Ideal', 'Every road deserves a song'], ['Bond', 'His lute, and Olen'], ['Flaw', 'Never asks where he came from']]
   },
   {
-    id: 'eryss', name: 'Eryss', title: 'Warden of Greyveil', portrait: P('eryss'), theme: ['music/heroes/eryss.mp3', 'The Princess'],
+    id: 'eryss', name: 'Eryss', title: 'Warden of Greyveil', portrait: P('eryss'), figure: 'art/heroes/eryss.webp', theme: ['music/heroes/eryss.mp3', 'The Princess'],
     facts: [['Calling', 'Twelfth warden of the Ward-Stone'], ['Home', 'Castle Greyveil'], ['Mother', 'Queen Morwen'], ['Age', 'Late forties']],
     quote: 'The cage is not the castle.',
     tale: [
@@ -94,7 +94,7 @@ export const SHEETS = [
     traits: [['Ideal', 'Count everything. Trust the counting'], ['Bond', 'Her mother\u2019s letters'], ['Flaw', 'Reads the stars before she reads people']]
   },
   {
-    id: 'pike', name: 'Pike Daggert', title: 'The forger', portrait: P('pike'), theme: ['music/heroes/pike.mp3', 'The Heist'],
+    id: 'pike', name: 'Pike Daggert', title: 'The forger', portrait: P('pike'), figure: 'art/heroes/pike.webp', theme: ['music/heroes/pike.mp3', 'The Heist'],
     facts: [['Calling', 'Forger, captain of the Wren'], ['Home', 'The docks of Saltmere'], ['Height', 'Five foot two and a half'], ['First mate', 'Galley Laas']],
     quote: 'I forge papers, Reeve, not swords. But a man who learned his trade on a dock knows how to hold one.',
     tale: [
@@ -108,7 +108,7 @@ export const SHEETS = [
     traits: [['Ideal', 'Paper beats steel, given time'], ['Bond', 'The Wren, and Galley'], ['Flaw', 'Do not mention the half']]
   },
   {
-    id: 'fox', name: 'The Fox', title: 'Nobleman by day, thief by night', portrait: P('fox'), theme: ['music/heroes/fox.mp3', 'The Fox'],
+    id: 'fox', name: 'The Fox', title: 'Nobleman by day, thief by night', portrait: P('fox'), figure: 'art/heroes/fox.webp', theme: ['music/heroes/fox.mp3', 'The Fox'],
     facts: [['Calling', 'Thief'], ['By day', 'A name Ouldeon will not write down'], ['Mask', 'Made by Keeper Marek'], ['Age', 'About thirty-two']],
     quote: 'Unkind. Accurate, but unkind.',
     tale: [

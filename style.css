@@ -709,17 +709,21 @@ body.tall .candle { display: none; }
 .book.single .hs-c .hs-wheel { margin: auto 0; }
 .book.single .hs-scores { margin-top: 0; }
 
-/* ---------------- v0.7: the door's twelve runes ---------------- */
-/* each rune is carved into a dark roundel: a groove with a pale lower edge, and an ember line that lights inside it */
-.knot .rune { transform-box: fill-box; }
-.knot .rdisc { fill: rgba(26,12,4,.32); stroke: rgba(255,214,150,.16); stroke-width: 2; }
-.knot .rhi, .knot .rgroove, .knot .core { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.knot .rhi { stroke: rgba(255,214,150,.3); stroke-width: 7.5; }
-.knot .rgroove { stroke: #170a03; stroke-width: 7; opacity: .9; }
-.knot .core { stroke: #ffc45a; stroke-width: 3.6; filter: drop-shadow(0 0 4px #ff9a2a) drop-shadow(0 0 9px rgba(255,150,40,.7)); }
-.knot.lit .core { opacity: .38; }
-.knot.chosen .core { opacity: 1; }
-#door.knocking .knot:hover .core { opacity: .75; }
+/* ---------------- v0.7: the door's twelve runes (Eric's painted roundels) ---------------- */
+/* at rest a dimmed copy shows the carving; the full copy fades in over it as a rune wakes, is touched or chosen */
+.knot .rdim { filter: brightness(.6) saturate(.4) sepia(.25); }
+.knot image.core { opacity: 0; transition: opacity .5s; }
+.knot.lit image.core { opacity: .32; }
+.knot.chosen image.core { opacity: 1; }
+#door.knocking .knot:hover image.core, #door.knocking .knot:focus-visible image.core { opacity: .8; }
+.knot image.glow { opacity: 0; transition: opacity .6s; }
+.knot.lit image.glow { opacity: .25; }
+.knot.chosen image.glow { opacity: .9; }
+/* the three ember sockets that count a knock */
+.pip .psock { display: none; }
+.pip .plit { opacity: 0; transition: opacity .25s; }
+.pip.on .plit { opacity: 1; }
+
 /* the music and sound medallions float above everything */
 .hud { position: fixed; z-index: 80; }
 /* the ledger's index button sits beside the close button, the same size and make */
@@ -740,3 +744,24 @@ body.tall .candle { display: none; }
 .book.single .hs-figwrap { height: calc(var(--u) * 40); }
 /* keep the titles clear of the medallions at the top right on narrow screens */
 @media (max-width: 700px) { .doortitle, #room h1 { padding-left: calc(clamp(40px, 6.4vmin, 56px) * 2 + 22px); padding-right: calc(clamp(40px, 6.4vmin, 56px) * 2 + 22px); box-sizing: border-box; } }
+
+/* The Heroes of Wellon: Eric's painted green ledger, its title inked on the paper label */
+.tome { width: calc(var(--spineH) * .82); height: calc(var(--spineH) * .82 * 369 / 720); margin-left: calc(var(--spineH) * .04); }
+.tome .tspine, .tome .tlabel { display: none; }
+.tome .tbook { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tome .tlabel2 { position: absolute; left: 21.5%; width: 20.5%; top: 47%; height: 28%; display: grid; place-items: center; transform: rotate(2.5deg); }
+.tome .tlabel2 b { font: 400 calc(var(--spineH) * .025)/1.05 'Fell', var(--serif); color: #3a2412; text-align: center; letter-spacing: .03em; font-variant: small-caps; }
+.knot.chosen image.glow { transform: none; }
+.knot.struck image.glow { animation: none !important; opacity: 1; transition: opacity .1s; }
+.tome .tbook { transform: translateY(4%); }
+/* IV, laid out again: the deed across the top, then the hero standing full height at the left with gear and nature beside them */
+.hs-d.has-fig .hs-arms { flex: 1; min-height: 0; grid-template-columns: 40% 1fr; align-items: stretch; margin-top: calc(var(--u) * 3); }
+.hs-d.has-fig .hs-figwrap { height: auto; min-height: 0; }
+.hs-d.has-fig .hs-fig { position: absolute; left: 0; right: 0; bottom: 0; margin: auto; height: 100%; width: 100%; object-fit: contain; object-position: center bottom; }
+.hs-d.has-fig .hs-armscol { display: flex; flex-direction: column; text-align: left; }
+.hs-d.has-fig .hs-armscol .hs-h { margin: 0 0 calc(var(--u) * 1.8); }
+.hs-d.has-fig .hs-armscol .hs-h + * + .hs-h { margin-top: calc(var(--u) * 4); }
+.hs-d.has-fig .hs-gear li { font-size: calc(var(--u) * 3.2); }
+.hs-d.has-fig .hs-nature div { grid-template-columns: 1fr; gap: calc(var(--u) * .6); }
+.hs-d.has-fig .hs-nature dd { font-size: calc(var(--u) * 3.2); }
+.book.single .hs-d.has-fig .hs-figwrap { height: auto; }

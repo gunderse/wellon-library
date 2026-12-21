@@ -88,3 +88,7 @@ the traits are Claude's drafts.
 - The Heroes ledger has a round index button beside the close button on every page.
 - The music and sound medallions float above everything: the door, the room, an open book and the picture viewer.
 - Page IV of a hero's sheet can show the hero full length beside their gear (`figure` in src/heroes.js). Alance has his now; the others wait for kit prompts Library 8 and 9.
+
+## v0.7.1 (21 Dec)
+
+- Eric's painted art from kit sheets Library 7 to 9: the twelve rune roundels on the door (a dimmed copy at rest, the full copy lighting over it), a halo for a chosen rune, ember sockets that count a knock, the painted index button, seven heroes standing full length on page IV of their sheets (one shared scale, so Ouldeon and Pike stand shorter), and the green Heroes ledger on the shelf.
