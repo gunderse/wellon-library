@@ -382,3 +382,34 @@ body.still #motes { display: none; }
 .book.single .folk.n4 b { font-size: 4.7cqw; } .book.single .folk.n4 i { font-size: 3.8cqw; } .book.single .folk.n4 .fp { width: 24cqw; }
 .book.single .acts b { font-size: 4.9cqw; } .book.single .acts i { font-size: 3.9cqw; } .book.single .acts { gap: 1.6cqh; }
 .book.single .folk.tall b { font-size: 4.8cqw; } .book.single .folk.tall i { font-size: 3.6cqw; }
+
+/* pictures from the game, tipped in like plates */
+.rib.r3 { background: linear-gradient(90deg, #4a3208, #8a6418 40%, #5a3e0c); }
+.shots { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-around; gap: 3cqh; }
+.shot { flex: 1; min-height: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4cqh; }
+.sh { flex: 0 1 auto; min-height: 0; max-height: calc(100% - 7cqh); max-width: 100%; aspect-ratio: 16 / 9; width: 100%; padding: 1.4cqw; position: relative;
+  background: linear-gradient(135deg, #fbf3dc, #eadbb4); box-shadow: 0 0 0 1px #b08a4a, 0 6px 14px rgba(40,20,5,.35), 0 1px 2px rgba(40,20,5,.4);
+  transform: rotate(-.8deg); transition: transform .25s, box-shadow .25s; cursor: zoom-in; }
+.shot:nth-child(2) .sh { transform: rotate(.7deg); }
+.sh:hover, .sh:focus-visible { transform: rotate(0) scale(1.03); box-shadow: 0 0 0 1px #c9a25a, 0 12px 24px rgba(40,20,5,.45); }
+.sh img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.08) contrast(1.02); }
+.sh::before, .sh::after { content: ''; position: absolute; width: 4.2cqw; aspect-ratio: 1; background: linear-gradient(135deg, #5a3412 50%, transparent 50%); opacity: .85; }
+.sh::before { left: .5cqw; top: .5cqw; }
+.sh::after { right: .5cqw; bottom: .5cqw; transform: rotate(180deg); }
+.shot figcaption { flex: none; font: italic 400 3.4cqw/1.3 var(--serif); color: #5a3a1c; text-align: center; max-width: 92%;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.book.single .shot figcaption { font-size: 4.2cqw; }
+
+/* the picture viewer: fixed frame, close at upper left, turns pinned below */
+.viewer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(8,4,2,.82); opacity: 0; transition: opacity .3s; }
+.viewer.show { opacity: 1; }
+.vframe { position: relative; width: min-content; padding: 14px 14px 10px; border-radius: 8px; background: linear-gradient(135deg, #f6ead0, #e6d3a6);
+  box-shadow: 0 0 0 2px #8a5e26, 0 0 0 5px #3a220c, 0 24px 60px rgba(0,0,0,.6); transform: scale(.96); transition: transform .3s; }
+.viewer.show .vframe { transform: none; }
+.vimg { width: min(calc(100vw - 90px), calc((100vh - 230px) * 16 / 9), 1180px); aspect-ratio: 16 / 9; background: #1a1008; box-shadow: 0 0 0 1px #b08a4a; }
+.vimg img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.vcap { margin: 10px 8px 0; height: 2.6em; font: italic 400 clamp(14px, 2.2vmin, 19px)/1.3 var(--serif); color: #4a2c10; text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vfoot { display: flex; align-items: center; justify-content: center; gap: 18px; height: 52px; }
+.vfoot .turn { position: static; width: 46px; font-size: 38px; }
+.vcount { min-width: 5.5em; text-align: center; font: 400 15px 'Fell', var(--serif); color: #6a4418; letter-spacing: .06em; }

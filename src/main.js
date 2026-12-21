@@ -4,7 +4,7 @@ import { CAST, LINES, VISITS, IDLE } from './lines.js';
 import { emblem } from './emblems.js';
 import * as A from './audio.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -185,8 +185,8 @@ function motes() {
 }
 
 // ---------------- The open book ----------------
-// Six pages, shown as three spreads (title, overview, characters) or one page at a time on tall screens.
-const TABS = [['Title', 0], ['Overview', 2], ['Characters', 4]];
+// Eight pages, shown as four spreads (title, overview, characters, pictures) or one page at a time on tall screens.
+const TABS = [['Title', 0], ['Overview', 2], ['Characters', 4], ['Pictures', 6]];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function people(group, cls = '') {
   if (!group) return '';
@@ -196,6 +196,12 @@ function people(group, cls = '') {
 }
 function acts(group) {
   return `<h3>${esc(group.title)}</h3><ol class="acts">${group.items.map(([n, t, g]) => `<li><span class="an">${n}</span><span class="at"><b>${esc(t)}</b><i>${esc(g)}</i></span></li>`).join('')}</ol>`;
+}
+// Pictures from the game itself, tipped into the page like plates, two to a page.
+function shots(b, from) {
+  return `${from ? '' : '<h3>From the game</h3>'}<div class="shots">${b.shots.slice(from, from + 2).map(([src, c], i) => `
+    <figure class="shot"><button class="sh" data-shot="${from + i}" aria-label="See it larger: ${esc(c)}"><img src="${src}-s.webp" alt="" loading="lazy"></button>
+    <figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>`;
 }
 function pagesFor(b) {
   const who = CAST[b.voice];
@@ -218,7 +224,9 @@ function pagesFor(b) {
      <p class="devices">Plays on ${b.devices.join(' \u00b7 ')}</p>`,
     // 4 and 5: who you meet
     people(b.cast),
-    b.acts ? acts(b.acts) : people(b.foes, 'foes')
+    b.acts ? acts(b.acts) : people(b.foes, 'foes'),
+    // 6 and 7: pictures from the game
+    shots(b, 0), shots(b, 2)
   ];
 }
 function bookMarkup(b) {
@@ -251,7 +259,7 @@ function sizeBook() {
   book.classList.toggle('single', !spread);
   if (was !== !spread) showPage(state.page, false);
 }
-const pageCount = 6;
+const pageCount = 8;
 function showPage(p, animate = true) {
   const book = $('#book'); if (!book) return;
   const single = book.classList.contains('single');
@@ -305,6 +313,7 @@ function openBook(id) {
   book.querySelector('.next').addEventListener('click', () => { activity(); showPage(state.page + (book.classList.contains('single') ? 1 : 2)); });
   book.querySelectorAll('.rib').forEach((r) => r.addEventListener('click', () => { activity(); showPage(+r.dataset.go); }));
   book.querySelector('.begin').addEventListener('click', (e) => { e.preventDefault(); begin(b); });
+  book.querySelectorAll('.sh').forEach((el) => el.addEventListener('click', () => { activity(); viewShot(b, +el.dataset.shot); }));
   // Swipe to turn pages
   let sx = null;
   book.addEventListener('pointerdown', (e) => { sx = e.clientX; });
@@ -314,8 +323,41 @@ function openBook(id) {
   });
   if (state.kbd) setTimeout(() => book.querySelector('.close').focus({ preventScroll: true }), 50);
 }
+// A picture at full size, in a fixed frame: close at upper left, turn buttons pinned below.
+function viewShot(b, i) {
+  let v = $('#viewer');
+  if (!v) {
+    v = document.createElement('div'); v.id = 'viewer'; v.className = 'viewer'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
+    v.innerHTML = `<div class="vframe"><button class="close vclose" aria-label="Close the picture"><img src="art/ui/ui-close.webp" alt=""></button>
+      <div class="vimg"><img alt=""></div><p class="vcap"></p>
+      <div class="vfoot"><button class="turn vprev" aria-label="Previous picture"><span>\u2039</span></button><span class="vcount"></span>
+      <button class="turn vnext" aria-label="Next picture"><span>\u203A</span></button></div></div>`;
+    document.body.appendChild(v);
+    v.addEventListener('click', (e) => { if (e.target === v) hideShot(); });
+    v.querySelector('.vclose').addEventListener('click', hideShot);
+    v.querySelector('.vprev').addEventListener('click', () => stepShot(-1));
+    v.querySelector('.vnext').addEventListener('click', () => stepShot(1));
+  }
+  state.shot = { b, i }; v.hidden = false; showShot();
+  requestAnimationFrame(() => v.classList.add('show')); A.sfx.page();
+  if (state.kbd) setTimeout(() => v.querySelector('.vclose').focus({ preventScroll: true }), 50);
+}
+function showShot() {
+  const v = $('#viewer'), { b, i } = state.shot, [src, c] = b.shots[i];
+  v.querySelector('.vimg img').src = `${src}.webp`; v.querySelector('.vcap').textContent = c;
+  v.querySelector('.vcount').textContent = `${i + 1} of ${b.shots.length}`;
+  v.querySelector('.vprev').disabled = i === 0; v.querySelector('.vnext').disabled = i === b.shots.length - 1;
+}
+function stepShot(d) {
+  const s = state.shot; if (!s) return; const n = s.i + d; if (n < 0 || n >= s.b.shots.length) return;
+  s.i = n; A.sfx.page(); showShot();
+}
+function hideShot() {
+  const v = $('#viewer'); if (!v || !state.shot) return; state.shot = null; v.classList.remove('show');
+  setTimeout(() => { if (!state.shot) v.hidden = true; }, reduced ? 0 : 300);
+}
 function closeBook() {
-  if (!state.open) return; activity();
+  if (!state.open) return; activity(); hideShot();
   const id = state.open.id; state.open = null;
   const layer = $('#bookLayer'); layer.classList.remove('show');
   $(`.spine[data-id="${id}"]`)?.classList.remove('out');
@@ -366,6 +408,11 @@ addEventListener('pointerdown', () => { state.kbd = false; }, true);
 addEventListener('keydown', (e) => {
   state.kbd = true;
   if (!state.inRoom) { if (e.key === 'Enter' || e.key === ' ') enter(); return; }
+  if (state.shot) {
+    if (e.key === 'Escape') hideShot();
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') stepShot(e.key === 'ArrowRight' ? 1 : -1);
+    return;
+  }
   if (e.key === 'Escape' && state.open) closeBook();
   if (state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const st = $('#book').classList.contains('single') ? 1 : 2; showPage(state.page + (e.key === 'ArrowRight' ? st : -st)); return; }
   if (!state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {

@@ -8,6 +8,12 @@ export const BOOKS = [
     url: 'https://gunderse.github.io/wellon-defenders/',
     devices: ['Phone', 'Tablet', 'Computer'],
     plate: 'art/plates/dtr.webp', preview: 'music/preview-dtr.mp3',
+    shots: [
+      ['art/shots/dtr-1', 'The title fire: choose a hero and a year, then Begin.'],
+      ['art/shots/dtr-2', 'Who stands on the road with you: Erwin, Gideon and the heroes still to come.'],
+      ['art/shots/dtr-3', 'Greenrise, wave one: the Processed march into Erwin and the towers.'],
+      ['art/shots/dtr-4', 'The hamlet between runs: build, learn talents and read the tales.']
+    ],
     overview: 'Hold one road across the Far Reach for a whole year. Build and upgrade towers, send a hero onto the road, and keep the hearth burning.',
     tale: [
       'Ouldeon names you Reeve of a Far Reach: keeper of one road and one hearth, whose fire was lit from an ember Erwin\u2019s mother gave him. East of the Reach the trees have gone grey, and the well water tastes of copper.',
@@ -44,6 +50,12 @@ export const BOOKS = [
     url: 'https://gunderse.github.io/solutide-pages/',
     devices: ['Phone', 'Tablet', 'Computer'],
     plate: 'art/plates/sw.webp', preview: 'music/preview-sw.mp3',
+    shots: [
+      ['art/shots/sw-1', 'Castle Greyveil, above the fog.'],
+      ['art/shots/sw-2', 'Ouldeon opens the tale by the fire.'],
+      ['art/shots/sw-3', "A letter from Queen Morwen for Eryss's first night alone."],
+      ['art/shots/sw-4', "The First Watch: the Warden's deck laid out on the table."]
+    ],
     overview: 'A cozy vigil of cards in a castle that stands because you do. Win each night\u2019s hands to hold the ward of Greyveil until dawn.',
     tale: [
       'Eryss is the twelfth warden of Greyveil Castle. Each night the ward must be kept, and she keeps it the only way a warden can: by staying awake, one hand of cards at a time.',
@@ -74,6 +86,12 @@ export const BOOKS = [
     url: 'https://gunderse.github.io/battle-of-wellon/',
     devices: ['Tablet', 'Computer'],
     plate: 'art/plates/bow.webp', preview: 'music/preview-bow.mp3',
+    shots: [
+      ['art/shots/bow-1', 'The road into the Wither.'],
+      ['art/shots/bow-2', 'Choose your wanderer: Vanguard, Forestman or Keeper.'],
+      ['art/shots/bow-3', "Ouldeon begins the tale at Dove's Landing."],
+      ['art/shots/bow-4', "Dove's Landing Gate: bandits and banners in the fog."]
+    ],
     overview: 'An action RPG where the loot is the star. Choose a wanderer, fight through three acts of the Wither\u2019s lands, and find a better piece of gear every few minutes.',
     tale: [
       'In the east of Wellon there is a wound in the air that the farmers call the Wither. The forestmen\u2019s village has burned, the dead walk in the old barrows, and no carts have reached Dove\u2019s Landing in a week.',
@@ -106,6 +124,12 @@ export const BOOKS = [
     url: 'https://gunderse.github.io/boneyard-harvest/',
     devices: ['Phone', 'Tablet', 'Computer'],
     plate: 'art/plates/roads.webp', preview: 'music/preview-roads.mp3',
+    shots: [
+      ['art/shots/roads-1', "Ouldeon's welcome and the rules of the road."],
+      ['art/shots/roads-2', 'Spring, year one: a fresh hand of dominoes.'],
+      ['art/shots/roads-3', 'Lay the road from the mine, then Topple it.'],
+      ['art/shots/roads-4', 'The hamlet keeps what every Topple brings home.']
+    ],
     overview: 'Lay a road of dominoes out from the Hearth, topple it, and let the cascade bring the harvest in. Choose Wellon in its Settings, under Story.',
     tale: [
       'Each year you build a road of bones across a new valley. Rivers, crags and fairy rings change what every stone is worth, and the quota grows with every season.',

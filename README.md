@@ -8,7 +8,8 @@ Plan: https://claude.ai/artifact/3UW6SaiEQmmJ77NpmSK2kN
 
 - The door of twelve knots, which light as the library loads; touching it opens the library and starts the music.
 - The library: a shelf of six books (four live games, two sealed), Ouldeon in his medallion, visitors from the cast who drop by, captions for every line.
-- The open book: three spreads with ribbon tabs and page turns. Title (key art, a line from the book's hero, Ouldeon's epigraph, an overview), Overview (the tale, how it plays, key facts) and Characters (heroes, wanderers or acts, and the bosses), with the wax seal that reads Begin on every spread. Every description is drawn from the game's own text.
+- The open book: four spreads with ribbon tabs and page turns. Title (key art, a line from the book's hero, Ouldeon's epigraph, an overview), Overview (the tale, how it plays, key facts), Characters (heroes, wanderers or acts, and the bosses) and Pictures (four screenshots from the game, tipped in like plates; tap one to see it full size), with the wax seal that reads Begin on every spread. Every description is drawn from the game's own text.
+- Screenshots live in `art/shots/` as `<book>-<n>.webp` (1280x720) and `<book>-<n>-s.webp` (640x360), captured from the published games; captions are in `src/books.js`.
 - Music: Ouldeon Theme in the room, and a preview of each game's music while its book is open. Music dips while someone speaks.
 - Works on phone, tablet and computer; installs as an app; plays offline once visited.
 
