@@ -39,7 +39,7 @@ export const SHEETS = [
     traits: [['Ideal', 'Never tell anyone what a story is about'], ['Bond', 'The Great Oak, and Alance'], ['Flaw', 'Grumpy before supper, cryptic after it']]
   },
   {
-    id: 'alance', name: 'Alance', title: 'The maroon bird', portrait: 'art/lib/alance-portrait.webp', theme: null,
+    id: 'alance', name: 'Alance', title: 'The maroon bird', portrait: 'art/lib/alance-portrait.webp', figure: 'art/lib/alance-perch.webp', theme: null,
     facts: [['Calling', 'Ouldeon\u2019s companion'], ['Home', 'A cliff nest near Alancia Peak'], ['Size', 'A raven, or a horse'], ['Kind', 'Perhaps the only one']],
     quote: 'A rapid chirp. Ouldeon says it was rude.',
     tale: [

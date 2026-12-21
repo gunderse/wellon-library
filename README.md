@@ -6,7 +6,7 @@ Plan: https://claude.ai/artifact/3UW6SaiEQmmJ77NpmSK2kN
 
 ## What's here (v0.2.0)
 
-- The door of twelve knots, which light as the library loads; touching it opens the library and starts the music.
+- The door of twelve runes, one for each feeling, which light as the library loads; touching it opens the library and starts the music.
 - The library: a shelf of six books (four live games, two sealed), Ouldeon in his medallion, visitors from the cast who drop by, captions for every line.
 - The open book: four spreads with ribbon tabs and page turns. Title (key art, a line from the book's hero, Ouldeon's epigraph, an overview), Overview (the tale, how it plays, key facts), Characters (heroes, wanderers or acts, and the bosses) and Pictures (four screenshots from the game, tipped in like plates; tap one to see it full size), with the wax seal that reads Begin on every spread. Every description is drawn from the game's own text.
 - Screenshots live in `art/shots/` as `<book>-<n>.webp` (1280x720) and `<book>-<n>-s.webp` (640x360), captured from the published games; captions are in `src/books.js`.
@@ -35,21 +35,21 @@ GitHub Pages, deployed from the `main` branch root. No build step.
 
 ## The knock (door code)
 
-The door can require three knots, touched in their order, before it opens. Only a salted PBKDF2-SHA256 hash
+The door can require three runes, touched in their order, before it opens. Only a salted PBKDF2-SHA256 hash
 of the knock (300,000 rounds) is kept in `src/lock.js`; the knock itself is never in the page or the repo.
-Knots are numbered like a clock face: 12 at the top, then 1 to 11 going clockwise.
+Runes sit like a clock face, starting at the top and going clockwise: Joy, Sorrow, Courage, Fear, Hope, Anger, Love, Calm, Wonder, Longing, Pride, Trust (src/runes.js).
 
 To set or change the knock:
 
 1. Open the library with `?knock` at the end of the address (for example `https://gunderse.github.io/wellon-library/?knock`).
-2. Touch the three knots of the new knock, then the same three again.
+2. Touch the three runes of the new knock, then the same three again.
 3. Copy the line it shows and paste it over the `export const LOCK = ...` line in `src/lock.js`, then commit and push.
 
 `LOCK = null` leaves the door open to a single touch. Once the right knock is given, the door stays open for that
 browser tab's session (until the tab closes), so coming back from a game doesn't ask again.
 
 Limits: this keeps casual visitors out, and nobody can read the knock from the page. It is not strong security:
-three knots of twelve allow only 1,728 knocks, so someone determined could try them all against the hash, and the
+three runes of twelve allow only 1,728 knocks, so someone determined could try them all against the hash, and the
 games themselves stay public at their own addresses.
 
 ## The art (v0.5.0)
@@ -81,3 +81,10 @@ the traits are Claude's drafts.
 - Shelf: no more rectangles around the painted spines. Each title sits on a small tooled leather label in the space its spine leaves, set on two lines when long. The untitled bundle has its name inked on the paper.
 - The Heroes of Wellon is a painted green ledger with iron bands lying on its side (art/lib/tome-spine.webp, made from the Battle of Wellon spine, recoloured), with a paper label.
 - Hero sheets: each hero now has two spreads set on one grid (I The Person, II Their Tale, III The Reckoning, IV Arms and Nature). The Reckoning draws the six abilities as a wheel of virtues with the exact scores beneath; Life is a heraldic shield beside the hero's deed. One unit (--u) scales every page by its shorter side.
+
+## v0.7.0 (21 Dec)
+
+- The door's knots are now twelve carved runes, one for each feeling; the knock is three of them in order. They are drawn in code until Eric's painted runes (kit prompt Library 7) arrive. Ouldeon's door lines speak of runes.
+- The Heroes ledger has a round index button beside the close button on every page.
+- The music and sound medallions float above everything: the door, the room, an open book and the picture viewer.
+- Page IV of a hero's sheet can show the hero full length beside their gear (`figure` in src/heroes.js). Alance has his now; the others wait for kit prompts Library 8 and 9.

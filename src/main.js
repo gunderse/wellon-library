@@ -3,11 +3,12 @@ import { BOOKS } from './books.js';
 import { CAST, LINES, VISITS, IDLE } from './lines.js';
 import { emblem } from './emblems.js';
 import * as A from './audio.js';
+import { RUNES } from './runes.js';
 import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -50,14 +51,15 @@ function quiet() { speechToken++; A.stopVoice(); hideCaption(); }
 // ---------------- The door ----------------
 const knots = [];
 function buildDoor() {
-  // Twelve painted knots in a ring on the painted door (painting coordinates, 2048 square)
+  // Twelve runes in a ring on the painted door, each a feeling (painting coordinates, 2048 square)
   const g = $('#knots'); const cx = 1022, cy = 1130, rx = 150, ry = 178;
   for (let i = 0; i < 12; i++) {
     const a = -Math.PI / 2 + i * Math.PI / 6;
     const k = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     k.setAttribute('class', 'knot'); k.setAttribute('transform', `translate(${(cx + rx * Math.cos(a)).toFixed(1)} ${(cy + ry * Math.sin(a)).toFixed(1)})`);
-    k.innerHTML = '<circle class="hit" r="44"/><circle class="glow" r="58"/><image class="kdark" href="art/lib/knot.webp" x="-31" y="-38" width="62" height="77"/><image class="core" href="art/lib/knot-lit.webp" x="-31" y="-38" width="62" height="77"/>';
-    k.dataset.i = i; k.setAttribute('aria-label', `Knot at ${i || 12} o\u2019clock`);
+    const [name, d] = RUNES[i];
+    k.innerHTML = `<circle class="hit" r="44"/><circle class="glow" r="58"/><g class="rune" transform="scale(1.04)"><circle class="rdisc" r="36"/><path class="rhi" d="${d}" transform="translate(1.6 2)"/><path class="rgroove" d="${d}"/><path class="core" d="${d}"/></g><title>${name}</title>`;
+    k.dataset.i = i; k.setAttribute('aria-label', `Rune of ${name}`);
     k.addEventListener('click', (e) => { e.stopPropagation(); tapKnot(i); });
     g.appendChild(k); knots.push(k);
   }
@@ -69,7 +71,7 @@ function buildDoor() {
 let doorReady = false;
 async function wakeDoor() {
   // Light the knots as the room's art loads (at least a short, steady sequence).
-  const urls = ['art/lib/room.webp', 'art/lib/knot-lit.webp', 'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', ...BOOKS.filter((b) => b.plate).map((b) => b.plate)];
+  const urls = ['art/lib/room.webp', 'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', ...BOOKS.filter((b) => b.plate).map((b) => b.plate)];
   let loaded = 0; const total = urls.length;
   urls.forEach((u) => { const im = new Image(); im.onload = im.onerror = () => loaded++; im.src = u; });
   const step = visited ? 90 : 170;
@@ -78,9 +80,9 @@ async function wakeDoor() {
     knots[i].classList.add('lit'); await wait(reduced ? 0 : step);
   }
   doorReady = true; $('#door').classList.add('ready');
-  if (gate.setting) { $('#doorHint').textContent = 'Touch three knots for the new knock'; armKnots(); return; }
+  if (gate.setting) { $('#doorHint').textContent = 'Touch three runes for the new knock'; armKnots(); return; }
   if (!gate.locked) { $('#doorHint').textContent = 'Touch the door'; return; }
-  $('#doorHint').textContent = 'Touch three knots, in their order'; armKnots();
+  $('#doorHint').textContent = 'Touch three runes, in their order'; armKnots();
   say(visited ? 'door-ask-return' : 'door-ask');
 }
 
@@ -118,16 +120,16 @@ async function tapKnot(i) {
   await wait(450); gate.seq = []; pips();
   if (gate.wrong % 3 === 0) {
     say('door-rest'); $('#door').classList.add('resting'); $('#doorHint').textContent = 'The oak is thinking\u2026';
-    await wait(9000); $('#door').classList.remove('resting'); $('#doorHint').textContent = 'Touch three knots, in their order';
+    await wait(9000); $('#door').classList.remove('resting'); $('#doorHint').textContent = 'Touch three runes, in their order';
   } else say(gate.wrong % 3 === 1 ? 'door-wrong-1' : 'door-wrong-2');
   gate.busy = false;
 }
 // ?knock: choose a new knock on the real door, twice, and get the line for src/lock.js.
 async function setKnock(seq) {
   await wait(reduced ? 0 : 400); $('#pips').classList.remove('listen');
-  if (!gate.first) { gate.first = seq; gate.seq = []; pips(); gate.busy = false; $('#doorHint').textContent = 'Touch the same three knots again'; return; }
+  if (!gate.first) { gate.first = seq; gate.seq = []; pips(); gate.busy = false; $('#doorHint').textContent = 'Touch the same three runes again'; return; }
   const same = seq.join() === gate.first.join(); gate.seq = []; pips();
-  if (!same) { gate.first = null; A.sfx.shake(); $('#doorHint').textContent = 'Those differed. Touch three knots for the new knock'; gate.busy = false; return; }
+  if (!same) { gate.first = null; A.sfx.shake(); $('#doorHint').textContent = 'Those differed. Touch three runes for the new knock'; gate.busy = false; return; }
   $('#doorHint').textContent = 'Sealing the knock\u2026';
   const lock = await makeKnock(seq);
   const line = `export const LOCK = ${JSON.stringify(lock)};`;
@@ -329,11 +331,14 @@ function sheetReckoning(h) {
     <ul class="hs-scores">${ABILITIES.map(([k, n]) => `<li><span>${n}</span><b>${h.scores[k]}</b><i>${mod(h.scores[k])}</i></li>`).join('')}</ul></div>`;
 }
 function sheetArms(h) {
-  return `<div class="hs hs-d">${runHead(h, 3)}
-    <div class="hs-deed"><svg class="hs-shield" viewBox="0 0 100 118" aria-hidden="true"><path class="s-out" d="M6 6h88v46c0 34-22 52-44 60C28 104 6 86 6 52z"/><path class="s-in" d="M13 13h74v39c0 28-18 44-37 51C31 96 13 80 13 52z"/><text class="s-l" x="50" y="40">Life</text><text class="s-n" x="50" y="78">${h.life ?? '?'}</text></svg>
-      <div class="hs-skill"><span class="hs-label">Deed</span><b>${esc(h.skill[0])}</b><p>${esc(h.skill[1])}</p></div></div>
-    <h4 class="hs-h">Gear</h4><ul class="hs-gear">${h.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
-    <h4 class="hs-h">Nature</h4><dl class="hs-nature">${h.traits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
+  const deed = `<div class="hs-deed"><svg class="hs-shield" viewBox="0 0 100 118" aria-hidden="true"><path class="s-out" d="M6 6h88v46c0 34-22 52-44 60C28 104 6 86 6 52z"/><path class="s-in" d="M13 13h74v39c0 28-18 44-37 51C31 96 13 80 13 52z"/><text class="s-l" x="50" y="40">Life</text><text class="s-n" x="50" y="78">${h.life ?? '?'}</text></svg>
+      <div class="hs-skill"><span class="hs-label">Deed</span><b>${esc(h.skill[0])}</b><p>${esc(h.skill[1])}</p></div></div>`;
+  const gear = `<h4 class="hs-h">Gear</h4><ul class="hs-gear">${h.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>`;
+  const nature = `<h4 class="hs-h">Nature</h4><dl class="hs-nature">${h.traits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  // With a full-length figure, the hero stands beside their gear; without one, the page reads top to bottom
+  if (h.figure) return `<div class="hs hs-d has-fig">${runHead(h, 3)}${deed}
+    <div class="hs-arms"><div class="hs-figwrap"><img class="hs-fig" src="${h.figure}" alt="${esc(h.name)}, full length"></div><div class="hs-armscol">${gear}</div></div>${nature}</div>`;
+  return `<div class="hs hs-d">${runHead(h, 3)}${deed}${gear}${nature}</div>`;
 }
 function pagesFor(b) {
   if (b.kind === 'heroes') return [heroIndex(), heroForeword(), ...SHEETS.flatMap((h) => [sheetPerson(h), sheetTale(h), sheetReckoning(h), sheetArms(h)])];
@@ -367,6 +372,7 @@ function bookMarkup(b) {
   const pages = pagesFor(b);
   const cover = COVER[b.id] ? `<div class="coverflip" aria-hidden="true"><div class="cf-front"><img src="art/lib/cover-${COVER[b.id]}.webp" alt=""><b>${esc(b.title)}</b></div><div class="cf-back"></div></div>` : '';
   return `<button class="close" aria-label="Close the book"><img src="art/ui/ui-close.webp" alt=""></button>
+  ${b.kind === 'heroes' ? '<button class="toindex" data-go="0" aria-label="Back to the index"><img src="art/ui/ui-index.webp" alt=""></button>' : ''}
   <nav class="ribbons" aria-label="Chapters">${(b.kind === 'heroes' ? [['Back', 'back'], ['Index', 0]] : TABS).map(([t, p], i) => `<button class="rib r${p === 'back' ? 3 : b.kind === 'heroes' ? 0 : i}${p === 'back' ? ' back' : ''}" data-go="${p}"${p === 'back' ? ' aria-label="Back to the page before"' : ''}><span>${t}</span></button>`).join('')}</nav>
   <div class="pages">
     ${pages.map((html, i) => `<section class="page p${i} ${i % 2 ? 'right' : 'left'}" data-p="${i}"><div class="pc">${html}</div><span class="folio">${i + 1}</span></section>`).join('')}
@@ -472,6 +478,7 @@ function openBook(id) {
     if (r.dataset.go === 'back') { if (state.trail.length) showPage(state.trail.pop(), true, true); } else showPage(+r.dataset.go); }));
   book.querySelector('.begin')?.addEventListener('click', (e) => { e.preventDefault(); begin(b); });
   book.querySelectorAll('.hxb').forEach((x) => x.addEventListener('click', () => { activity(); showPage(+x.dataset.go); }));
+  const ti = book.querySelector('.toindex'); if (ti) ti.addEventListener('click', () => { activity(); showPage(0); });
   book.querySelectorAll('.sh').forEach((el) => el.addEventListener('click', () => { activity(); viewShot(b, +el.dataset.shot); }));
   // Swipe to turn pages
   let sx = null;
@@ -620,4 +627,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 if (new URLSearchParams(location.search).has('still')) document.body.classList.add('still');
+// The music and sound medallions stay in reach everywhere: door, room, open book and picture viewer
+document.body.appendChild($('.hud'));
 if (new URLSearchParams(location.search).has('debug')) window.__lib = { state, openBook, closeBook, say, enter, tapKnot, gate, showPage };
