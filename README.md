@@ -75,3 +75,9 @@ the traits are Claude's drafts.
 - Alance's medallion uses a portrait cut around his head (art/lib/alance-portrait.webp).
 - The brass corners now point the right way at the top left and bottom right.
 - A book with a painted cover arrives closed; the cover swings all the way open, shows its endpaper, then gives way to the first page.
+
+## v0.6.0 (21 Dec)
+
+- Shelf: no more rectangles around the painted spines. Each title sits on a small tooled leather label in the space its spine leaves, set on two lines when long. The untitled bundle has its name inked on the paper.
+- The Heroes of Wellon is a painted green ledger with iron bands lying on its side (art/lib/tome-spine.webp, made from the Battle of Wellon spine, recoloured), with a paper label.
+- Hero sheets: each hero now has two spreads set on one grid (I The Person, II Their Tale, III The Reckoning, IV Arms and Nature). The Reckoning draws the six abilities as a wheel of virtues with the exact scores beneath; Life is a heraldic shield beside the hero's deed. One unit (--u) scales every page by its shorter side.

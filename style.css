@@ -567,105 +567,17 @@ body.tall .candle { display: none; }
 .legend dd { margin: 0; font: italic 400 3.4cqw/1.3 var(--serif); }
 .book.heroes .hint { margin: auto 0 0; text-align: center; font: italic 400 3.2cqw var(--serif); color: #8a6a3a; }
 /* left: who they are */
-.sh-head { text-align: center; margin-bottom: 1.6cqh; }
-.ban { position: relative; display: inline-flex; flex-direction: column; align-items: center; padding: 1cqh 9cqw 1.2cqh;
-  background: linear-gradient(180deg, #8a2a1a, #6a1a0e); color: #ffe7c0; clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
-  box-shadow: inset 0 0 0 2px rgba(240,200,110,.6); }
-.ban b { font: 400 6.4cqw/1.05 'Fell', var(--serif); letter-spacing: .03em; text-shadow: 0 1px 0 #3a0a04; }
-.ban i { font: italic 400 3.3cqw var(--serif); color: #f3d79a; }
-.sh-top { display: flex; gap: 4cqw; align-items: center; }
-.sh-pt { flex: none; width: 34cqw; aspect-ratio: 1; filter: drop-shadow(0 4px 6px rgba(40,20,5,.45)); }
-.sh-facts { margin: 0; flex: 1; display: grid; gap: .8cqh; }
-.sh-facts div { border-bottom: 1px solid rgba(140,100,50,.35); padding-bottom: .4cqh; }
-.sh-facts dt { font: 400 2.8cqw 'Fell', var(--serif); color: #8a5a2a; letter-spacing: .08em; text-transform: uppercase; }
-.sh-facts dd { margin: 0; font: 400 3.5cqw/1.2 var(--serif); color: #2e1a0a; }
-.sh-q { display: block; margin: 1.8cqh 2cqw .4cqh; font: italic 400 3.7cqw/1.35 var(--serif); color: #5a3412; text-align: center; quotes: '\201C' '\201D'; }
-.sh-tale p { margin: 0 0 1cqh; font: 400 3.5cqw/1.42 var(--serif); text-align: justify; hyphens: auto; }
-.sh-tale p:first-child::first-letter { float: left; font: 400 9cqw/.8 'Fell', var(--serif); color: #8a2a14; margin: .6cqh 1.2cqw 0 0; }
-.sh-look { margin: .4cqh 0 0; font: italic 400 3.2cqw/1.35 var(--serif); color: #5a3a1c; }
-.sh-look b { font-style: normal; font-family: 'Fell', var(--serif); color: #7a2a14; }
 /* right: the numbers */
-.abil { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqh 3cqw; }
-.abil li { display: flex; flex-direction: column; align-items: center; gap: .5cqh; }
-.ab-n { font: 400 2.9cqw 'Fell', var(--serif); color: #7a2a14; letter-spacing: .08em; text-transform: uppercase; }
-.ab-c { position: relative; width: 17cqw; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff8e6, #ecdcb6 70%); box-shadow: 0 0 0 .5cqw #b08a4a, 0 0 0 1.1cqw #f1e2bc, 0 0 0 1.4cqw #8a5e26, 0 3px 6px 1.4cqw rgba(60,30,5,.25); }
-.ab-c b { font: 400 7.4cqw/1 'Fell', var(--serif); color: #2e1a0a; margin-top: -1.6cqw; }
-.ab-c i { position: absolute; bottom: -1.4cqw; left: 50%; transform: translateX(-50%); min-width: 8cqw; padding: .2cqw 1.2cqw; border-radius: 3cqw; text-align: center;
-  font: 700 2.8cqw/1.3 'Nunito', sans-serif; font-style: normal; color: #fff3d0; background: #7a2a14; box-shadow: 0 0 0 .4cqw #e9c46a; }
-.sh-life { display: flex; gap: 3cqw; align-items: stretch; margin-top: 2.6cqh; }
-.lf { flex: none; width: 17cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 2cqw 2cqw 50% 50% / 2cqw 2cqw 35% 35%;
-  background: linear-gradient(#8a2a1a, #5a120a); color: #ffe7c0; box-shadow: inset 0 0 0 .5cqw rgba(240,200,110,.6); padding: 1cqh 0 1.6cqh; }
-.lf i { font: italic 400 2.8cqw var(--serif); }
-.lf b { font: 400 6cqw/1 'Fell', var(--serif); }
-.sk { flex: 1; border: 1px solid rgba(140,100,50,.5); border-radius: 1.5cqw; padding: 1cqh 2.4cqw; background: rgba(255,248,230,.45); }
-.sk b { display: block; font: 400 3.8cqw 'Fell', var(--serif); color: #7a2a14; }
-.sk i { font: italic 400 3.1cqw/1.35 var(--serif); }
-.gear { list-style: none; margin: 0; padding: 0; display: grid; gap: .5cqh; }
-.gear li { position: relative; padding-left: 4.4cqw; font: 400 3.3cqw/1.3 var(--serif); }
-.gear li::before { content: ''; position: absolute; left: .6cqw; top: .55em; width: 1.6cqw; height: 1.6cqw; transform: rotate(45deg); background: #8a5e26; box-shadow: 0 0 0 .4cqw #f1e2bc, 0 0 0 .6cqw #b08a4a; }
-.traits { margin: 0; display: grid; gap: .5cqh; }
-.traits div { display: flex; gap: 2cqw; }
-.traits dt { flex: none; width: 11cqw; font: 400 3.2cqw 'Fell', var(--serif); color: #7a2a14; }
-.traits dd { margin: 0; font: italic 400 3.2cqw/1.3 var(--serif); }
-.sh-song { margin: auto 0 0; text-align: center; font: italic 400 3.1cqw var(--serif); color: #8a6a3a; }
-.sh-song b { font-style: normal; font-family: 'Fell', var(--serif); color: #6a4418; }
 /* single page (phones): the same sheet, a little larger */
-.book.single.heroes .pc { font-size: 1.05em; }
 .book.heroes .p0 h2 { margin: 0; font: 400 9cqw/1 'Fell', var(--serif); color: var(--ink); }
 .book.heroes .p0 .rule { width: 56cqw; height: 3cqh; object-fit: contain; margin: 1.2cqh auto 0; display: block; }
 .book.heroes .p1 .pc { align-items: stretch; text-align: left; justify-content: flex-start; gap: 0; }
 /* tighter sheets so every page fits */
-.book.heroes h4 { margin: 1.1cqh 0 .6cqh; font-size: 3.9cqw; }
-.ab-c { width: 14cqw; } .ab-c b { font-size: 6.2cqw; }
-.abil { gap: .9cqh 3cqw; } .ab-n { font-size: 2.7cqw; }
-.sh-life { margin-top: 2.2cqh; } .lf { width: 14cqw; } .lf b { font-size: 5.2cqw; }
-.sk b { font-size: 3.5cqw; } .sk i { font-size: 2.95cqw; }
-.gear li { font-size: 3.1cqw; } .traits dt, .traits dd { font-size: 3cqw; }
-.sh-pt { width: 29cqw; } .sh-facts dd { font-size: 3.3cqw; } .sh-facts { gap: .5cqh; }
-.sh-q { margin: 1.2cqh 2cqw .2cqh; font-size: 3.5cqw; }
-.sh-tale p { font-size: 3.3cqw; line-height: 1.38; margin-bottom: .7cqh; }
-.sh-look { font-size: 3cqw; }
-.ban b { font-size: 5.8cqw; } .sh-head { margin-bottom: 1.1cqh; }
-.book.heroes .page.right .pc { bottom: 10cqh; } .book.heroes .page.left .pc { bottom: 8cqh; }
-.sh-song { position: absolute; left: 0; right: 0; bottom: -6cqh; margin: 0; }
-.abil { row-gap: 1.8cqh; }
 /* phones: one tall page at a time, so the sheet reads larger */
-.book.single.heroes h4 { font-size: 4.8cqw; margin: 1.6cqh 0 .8cqh; }
-.book.single.heroes .ban b { font-size: 7cqw; } .book.single.heroes .ban i { font-size: 4cqw; }
-.book.single.heroes .sh-pt { width: 34cqw; }
-.book.single.heroes .sh-facts dt { font-size: 3.3cqw; } .book.single.heroes .sh-facts dd { font-size: 4.1cqw; }
-.book.single.heroes .sh-q { font-size: 4.4cqw; margin-top: 2cqh; }
-.book.single.heroes .sh-tale p { font-size: 4.2cqw; line-height: 1.42; margin-bottom: 1.1cqh; }
-.book.single.heroes .sh-look { font-size: 3.9cqw; }
-.book.single.heroes .ab-n { font-size: 3.4cqw; } .book.single.heroes .ab-c { width: 18cqw; } .book.single.heroes .ab-c b { font-size: 8cqw; }
-.book.single.heroes .ab-c i { font-size: 3.4cqw; }
-.book.single.heroes .abil { row-gap: 2.4cqh; }
-.book.single.heroes .lf { width: 18cqw; } .book.single.heroes .lf b { font-size: 6.6cqw; } .book.single.heroes .lf i { font-size: 3.4cqw; }
-.book.single.heroes .sk b { font-size: 4.4cqw; } .book.single.heroes .sk i { font-size: 3.8cqw; }
-.book.single.heroes .sh-life { margin-top: 3cqh; }
-.book.single.heroes .gear li { font-size: 4cqw; } .book.single.heroes .traits dt, .book.single.heroes .traits dd { font-size: 3.9cqw; }
-.book.single.heroes .traits dt { width: 14cqw; }
-.book.single.heroes .sh-song { font-size: 3.8cqw; }
 .book.single.heroes .hxb .mp { width: 20cqw; } .book.single.heroes .hxb b { font-size: 3.8cqw; }
 .book.single.heroes .legend dt { font-size: 4.2cqw; width: 28cqw; } .book.single.heroes .legend dd { font-size: 4cqw; }
 .book.single.heroes .fw { font-size: 4.8cqw; }
 /* short landscape: keep to the essentials */
-body.short .book.heroes .sh-look, body.short .book.heroes .sh-song { display: none; }
-body.short .book.heroes .ab-c { width: 11cqw; } body.short .book.heroes .ab-c b { font-size: 5cqw; }
-body.short .book.heroes .abil { row-gap: 1.2cqh; } body.short .book.heroes .sh-life { margin-top: 1.6cqh; }
-body.short .book.heroes .sk i { font-size: 2.7cqw; line-height: 1.25; }
-body.short .book.heroes .page.right .pc { bottom: 7cqh; }
-.book.single.heroes h4 { font-size: 4.4cqw; margin: 1.2cqh 0 .6cqh; }
-.book.single.heroes .sh-facts dd { font-size: 3.8cqw; } .book.single.heroes .sh-q { font-size: 4cqw; margin-top: 1.4cqh; }
-.book.single.heroes .sh-tale p { font-size: 3.75cqw; line-height: 1.38; margin-bottom: .8cqh; }
-.book.single.heroes .sh-look { font-size: 3.5cqw; }
-.book.single.heroes .ab-c { width: 16cqw; } .book.single.heroes .ab-c b { font-size: 7cqw; } .book.single.heroes .abil { row-gap: 1.8cqh; }
-.book.single.heroes .lf { width: 16cqw; } .book.single.heroes .lf b { font-size: 6cqw; }
-.book.single.heroes .sk i { font-size: 3.4cqw; } .book.single.heroes .sk b { font-size: 4cqw; }
-.book.single.heroes .sh-life { margin-top: 2.2cqh; }
-.book.single.heroes .gear li { font-size: 3.6cqw; } .book.single.heroes .traits dt, .book.single.heroes .traits dd { font-size: 3.5cqw; }
-.book.single.heroes .page .pc, .book.single.heroes .page.right .pc { bottom: 10cqh; }
 .tome { width: calc(var(--spineH) * .66); height: calc(var(--spineH) * .3); margin-left: calc(var(--spineH) * .06); }
 .tome .tcover b { font-size: calc(var(--spineH) * .05); }
 .tome::before { content: ''; position: absolute; left: 10%; right: -6%; bottom: 100%; height: 34%; border-radius: 3px; transform: rotate(-4deg); transform-origin: 0 100%;
@@ -673,3 +585,126 @@ body.short .book.heroes .page.right .pc { bottom: 7cqh; }
 .coverflip b { top: 21%; height: 13%; font-size: calc(var(--bh) * .04); }
 /* the Heroes ledger's Back ribbon: returns to the page you came from */
 .rib.back:disabled { filter: brightness(.55) saturate(.6); cursor: default; }
+
+/* ---------------- v0.6: the shelf, tidied ---------------- */
+/* no rectangles around the painted spines: only the painting casts a shadow or glows */
+.spine .leather.painted { box-shadow: none; }
+.spine::after, .spine::before { display: none; }
+/* each title sits on a small tooled leather label, centred in the room its spine leaves, with air at both ends */
+.leather.painted .title { left: 0; right: 0; top: var(--t); bottom: var(--b); background: none; box-shadow: none; border-radius: 0;
+  font-size: calc(var(--spineH) * var(--h) * var(--fs2)); letter-spacing: .07em; }
+.leather.painted .title i { display: block; background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none;
+  padding: 1.1em .5em; border-radius: .5em;
+  background-image: linear-gradient(90deg, #120904, #2a170b 30%, #3a2210 50%, #2a170b 70%, #120904);
+  box-shadow: inset 0 0 0 .09em #c9a24e, inset 0 0 0 .2em #1a0d05, inset 0 0 0 .26em rgba(201,162,78,.55), 0 .1em .25em rgba(0,0,0,.6); }
+.leather.painted .title b { font-weight: 400; background: linear-gradient(90deg, #fff3c8, #f2c862 40%, #b07a22 65%, #f7d77e);
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); }
+/* the untitled bundle has no label: its name is inked on the paper beside the quill */
+.leather.painted.art-untitled .title { left: 12%; right: 46%; }
+.leather.painted.art-untitled .title i { background: none; box-shadow: none; padding: 0; }
+.leather.painted.art-untitled .title b { background: none; color: #3a2412; -webkit-text-fill-color: #3a2412; filter: none; font-style: italic; letter-spacing: .04em; opacity: .85; }
+
+/* The Heroes of Wellon: a green ledger with iron bands, lying on its side, a paper label down its length */
+.tome { width: calc(var(--spineH) * .7); height: calc(var(--spineH) * .7 * 115 / 364); margin-left: calc(var(--spineH) * .07); }
+.tome::before, .tome::after, .tome .tpages, .tome .tcover { display: none; }
+.tome .tspine { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tome .tlabel { position: absolute; left: 25%; right: 25%; top: 24%; bottom: 24%; display: grid; place-items: center; border-radius: 2px;
+  background: url(art/lib/page-r.webp) center / cover, #efe2c0; box-shadow: inset 0 0 0 1px rgba(90,60,25,.55), inset 0 0 0 3px rgba(239,226,192,.9), inset 0 0 0 4px rgba(90,60,25,.4), 0 1px 3px rgba(0,0,0,.55); }
+.tome .tlabel b { font: 400 calc(var(--spineH) * .026)/1 'Fell', var(--serif); color: #3a2412; letter-spacing: .05em; white-space: nowrap; font-variant: small-caps; }
+.leather.painted .title b { display: block; line-height: 1.22; text-align: center; }
+.leather.painted .title i { padding: 1em .42em; }
+
+/* ---------------- v0.6: the hero sheets, set on one grid ----------------
+   Every hero page shares one frame: a running head with its numeral, then a single focal piece,
+   then supporting text, with the same margins and rhythm. One unit (--u) scales the whole page by
+   whichever side is short, so nothing crowds on a phone or a wide screen. */
+.book.heroes .page .pc:has(> .hs) { inset: 5.5cqh 7.5cqw 7cqh; }
+.hs { --u: min(1cqw, .72cqh); --ink: #2e1a0a; --rub: #8a1d12; --gilt: #b08a4a; --fade: #7a5a2a;
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; color: var(--ink); text-align: center; }
+.hs-run { width: 100%; display: flex; align-items: center; gap: calc(var(--u) * 2.4); margin-bottom: calc(var(--u) * 3.2); }
+.hs-rule { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gilt) 40%, var(--gilt)); }
+.hs-rule:last-child { background: linear-gradient(90deg, var(--gilt), var(--gilt) 60%, transparent); }
+.hs-part { font: 400 calc(var(--u) * 3)/1 'Fell', var(--serif); letter-spacing: .16em; text-transform: uppercase; color: var(--fade); white-space: nowrap; }
+.hs-part i { font-style: normal; color: var(--rub); margin-right: .3em; }
+.hs-frame { position: relative; display: block; flex: none; filter: drop-shadow(0 calc(var(--u) * .8) calc(var(--u) * 1.2) rgba(40,20,5,.45)); }
+.hs-frame .hs-face { position: absolute; inset: 12%; width: 76%; height: 76%; border-radius: 50%; object-fit: cover; }
+.hs-frame .ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* I  The Person: the portrait is the page */
+.hs-a { justify-content: flex-start; }
+.hs-frame.big { width: calc(var(--u) * 52); aspect-ratio: 1; margin-top: calc(var(--u) * 1); }
+.hs-name { display: flex; flex-direction: column; align-items: center; margin-top: calc(var(--u) * 3.4); }
+.hs .ban { position: relative; display: inline-block; padding: calc(var(--u) * 1.4) calc(var(--u) * 9); background: linear-gradient(180deg, #8a2a1a, #6a1a0e);
+  clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%); box-shadow: inset 0 0 0 calc(var(--u) * .4) rgba(240,200,110,.65); }
+.hs .ban b { display: block; font: 400 calc(var(--u) * 6.4)/1.05 'Fell', var(--serif); color: #ffe7c0; letter-spacing: .03em; text-shadow: 0 1px 0 #3a0a04; white-space: nowrap; }
+.hs-name > i { margin-top: calc(var(--u) * 1.6); font: italic 400 calc(var(--u) * 3.9)/1.2 var(--serif); color: #5a3412; }
+.hs-facts { width: 100%; margin: calc(var(--u) * 5) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3.4) calc(var(--u) * 5); text-align: left; }
+.hs-facts div { border-top: 1px solid rgba(176,138,74,.6); padding-top: calc(var(--u) * 1.2); }
+.hs-facts dt { font: 400 calc(var(--u) * 2.6)/1 'Fell', var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--rub); }
+.hs-facts dd { margin: calc(var(--u) * .9) 0 0; font: 400 calc(var(--u) * 3.6)/1.25 var(--serif); }
+.hs-song { margin: auto 0 0; font: italic 400 calc(var(--u) * 3.1) var(--serif); color: var(--fade); }
+.hs-song span { color: var(--rub); font-style: normal; margin-right: .2em; }
+
+/* II  Their Tale: the quote set like an illumination, then the story in one justified column */
+.hs-b { justify-content: flex-start; }
+.hs-quote { margin: calc(var(--u) * 1) calc(var(--u) * 3) 0; }
+.hs-quote p { margin: 0; font: italic 400 calc(var(--u) * 4.6)/1.35 var(--serif); color: #4a2a10; }
+.hs-quote p::before { content: '\201C'; font: 400 calc(var(--u) * 9)/0 'Fell', var(--serif); color: var(--rub); vertical-align: calc(var(--u) * -3); margin-right: .06em; }
+.hs-quote p::after { content: '\201D'; color: var(--rub); }
+.hs-quote cite { display: block; margin-top: calc(var(--u) * 1.6); font: 400 calc(var(--u) * 2.8)/1 'Fell', var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--fade); font-style: normal; }
+.hs-orn { width: calc(var(--u) * 46); height: calc(var(--u) * 4); object-fit: contain; margin: calc(var(--u) * 3) 0 calc(var(--u) * 2.6); }
+.hs-tale { width: 100%; text-align: justify; hyphens: auto; }
+.hs-tale p { margin: 0 0 calc(var(--u) * 2); font: 400 calc(var(--u) * 3.7)/1.5 var(--serif); }
+.hs-tale p:first-child::first-letter { float: left; font: 400 calc(var(--u) * 11.5)/.8 'Fell', var(--serif); color: var(--rub); margin: calc(var(--u) * .8) calc(var(--u) * 1.4) 0 0;
+  padding: calc(var(--u) * .6) calc(var(--u) * 1); background: radial-gradient(circle, rgba(233,196,106,.35), transparent 70%); }
+.hs-look { width: 100%; margin: auto 0 0; padding: calc(var(--u) * 2.2) calc(var(--u) * 3); text-align: left; font: italic 400 calc(var(--u) * 3.3)/1.45 var(--serif); color: #5a3a1c;
+  border: 1px solid rgba(176,138,74,.7); box-shadow: inset 0 0 0 calc(var(--u) * .6) rgba(255,248,230,.5), inset 0 0 0 calc(var(--u) * .75) rgba(176,138,74,.45); border-radius: calc(var(--u) * .8); }
+.hs-look b { display: block; margin-bottom: calc(var(--u) * .8); font: normal 400 calc(var(--u) * 2.6)/1 'Fell', var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--rub); }
+
+/* III  The Reckoning: the wheel of virtues is the page; the exact scores sit beneath it */
+.hs-c { justify-content: flex-start; }
+.hs-wheel { width: calc(var(--u) * 86); height: auto; aspect-ratio: 280 / 240; margin-top: calc(var(--u) * -1); overflow: visible; }
+.hs-wheel .w-out { fill: rgba(255,248,230,.35); stroke: var(--gilt); stroke-width: 1.4; }
+.hs-wheel .w-out2 { fill: none; stroke: var(--gilt); stroke-width: .6; stroke-dasharray: 1 3; }
+.hs-wheel .w-grid polygon { fill: none; stroke: rgba(122,90,42,.42); stroke-width: .7; }
+.hs-wheel .w-grid polygon:last-of-type { stroke: rgba(122,90,42,.7); stroke-width: 1; }
+.hs-wheel .w-grid line { stroke: rgba(122,90,42,.38); stroke-width: .7; }
+.hs-wheel .w-you { fill: rgba(138,29,18,.2); stroke: #8a1d12; stroke-width: 1.8; stroke-linejoin: round; }
+.hs-wheel .w-dot circle { fill: #e9c46a; stroke: #7a3a10; stroke-width: 1; }
+.hs-wheel .w-rose circle:first-child { fill: none; stroke: var(--gilt); stroke-width: 1; } .hs-wheel .w-rose circle:last-child { fill: #8a1d12; }
+.hs-wheel .w-lab text { font: 400 10px "Fell", serif; letter-spacing: .1em; text-transform: uppercase; fill: #7a2a14; }
+.hs-scores { list-style: none; width: 100%; margin: auto 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 2.4) calc(var(--u) * 3); }
+.hs-scores li { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: end; column-gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.4) calc(var(--u) * 2);
+  border: 1px solid rgba(176,138,74,.7); border-radius: calc(var(--u) * .8); background: rgba(255,248,230,.4); text-align: left; }
+.hs-scores span { grid-column: 1 / -1; font: 400 calc(var(--u) * 2.4)/1 'Fell', var(--serif); letter-spacing: .12em; text-transform: uppercase; color: var(--fade); }
+.hs-scores b { font: 400 calc(var(--u) * 6.4)/1 'Fell', var(--serif); color: var(--ink); margin-top: calc(var(--u) * .6); }
+.hs-scores i { font: 700 calc(var(--u) * 2.6)/1.3 'Nunito', sans-serif; font-style: normal; color: #fff3d0; background: var(--rub); border-radius: calc(var(--u) * 2); padding: 0 calc(var(--u) * 1.2); margin-bottom: calc(var(--u) * .9); }
+
+/* IV  Arms and Nature: the shield and the deed side by side, then two plain lists */
+.hs-d { justify-content: flex-start; }
+.hs-deed { width: 100%; display: flex; gap: calc(var(--u) * 4); align-items: center; text-align: left; }
+.hs-shield { flex: none; width: calc(var(--u) * 22); height: auto; filter: drop-shadow(0 calc(var(--u) * .6) calc(var(--u) * 1) rgba(40,20,5,.4)); }
+.hs-shield .s-out { fill: #c9a24e; } .hs-shield .s-in { fill: url(#none); fill: #7a1a10; stroke: #f0d08a; stroke-width: 1; }
+.hs-shield text { text-anchor: middle; fill: #ffe7c0; } .hs-shield .s-l { font: italic 400 12px Georgia, serif; } .hs-shield .s-n { font: 400 30px 'Fell', serif; }
+.hs-skill { flex: 1; padding: calc(var(--u) * 2) calc(var(--u) * 3); border: 1px solid rgba(176,138,74,.7); border-radius: calc(var(--u) * .8); background: rgba(255,248,230,.45);
+  box-shadow: inset 0 0 0 calc(var(--u) * .6) rgba(255,248,230,.5), inset 0 0 0 calc(var(--u) * .75) rgba(176,138,74,.4); }
+.hs-label { display: block; font: 400 calc(var(--u) * 2.5)/1 'Fell', var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--fade); }
+.hs-skill b { display: block; margin-top: calc(var(--u) * 1); font: 400 calc(var(--u) * 4.4)/1.1 'Fell', var(--serif); color: var(--rub); }
+.hs-skill p { margin: calc(var(--u) * 1) 0 0; font: italic 400 calc(var(--u) * 3.3)/1.4 var(--serif); }
+.hs .hs-h { width: 100%; margin: calc(var(--u) * 5) 0 calc(var(--u) * 2.2); font: 400 calc(var(--u) * 4)/1 'Fell', var(--serif); color: var(--rub); letter-spacing: .1em; display: flex; align-items: center; gap: calc(var(--u) * 2.4); }
+.hs .hs-h::before, .hs .hs-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gilt) 30%, var(--gilt) 70%, transparent); }
+.hs-gear { list-style: none; width: 100%; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 1.6); text-align: left; }
+.hs-gear li { position: relative; padding-left: calc(var(--u) * 5); font: 400 calc(var(--u) * 3.6)/1.35 var(--serif); }
+.hs-gear li::before { content: ''; position: absolute; left: calc(var(--u) * .8); top: .5em; width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); transform: rotate(45deg);
+  background: #8a5e26; box-shadow: 0 0 0 calc(var(--u) * .45) #f1e2bc, 0 0 0 calc(var(--u) * .7) var(--gilt); }
+.hs-nature { width: 100%; margin: 0; display: grid; gap: calc(var(--u) * 1.8); text-align: left; }
+.hs-nature div { display: grid; grid-template-columns: calc(var(--u) * 14) 1fr; gap: calc(var(--u) * 2); align-items: baseline; border-bottom: 1px dotted rgba(140,100,50,.45); padding-bottom: calc(var(--u) * 1.2); }
+.hs-nature dt { font: 400 calc(var(--u) * 2.7)/1 'Fell', var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--rub); }
+.hs-nature dd { margin: 0; font: italic 400 calc(var(--u) * 3.5)/1.35 var(--serif); }
+/* phones: one page at a time, so the unit follows the page's width */
+.book.single.heroes .page .pc:has(> .hs) { inset: 5cqh 7cqw 15cqh; }
+.book.single .hs { --u: min(1.22cqw, .68cqh); }
+.hs-wheel { max-width: 100%; }
+.hs .hs-h { margin-top: calc(var(--u) * 6); }
+.book.single .hs-c .hs-wheel { margin: auto 0; }
+.book.single .hs-scores { margin-top: 0; }

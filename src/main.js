@@ -7,7 +7,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.5.1';
+export const VERSION = '0.6.0';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -163,10 +163,22 @@ async function enter() {
 
 // ---------------- The room ----------------
 const SPINE = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'adventure-begins': 'sealed', untitled: 'untitled' };
+// Where each painted spine leaves room for its title: [top, bottom] as fractions of the spine's height
+const TITLE_ROOM = { dtr: [0.16, 0.7], sw: [0.12, 0.7], bow: [0.14, 0.72], roads: [0.13, 0.7], sealed: [0.05, 0.47], untitled: [0.06, 0.5] };
 function spineMarkup(b) {
-  const L = b.leather;
-  return `<span class="leather painted" style="--base:${L.base};--dark:${L.dark};--band:${L.band};--tool:${L.tool};--ink:${L.ink};background-image:url(art/lib/spine-${SPINE[b.id]}.webp)">
-    <span class="title"><i>${b.title}</i></span></span>`;
+  const L = b.leather; const k = SPINE[b.id]; const [t, bt] = TITLE_ROOM[k];
+  // the title is sized so it sits inside its room with a clear margin at each end
+  const lines = splitTitle(b.title); const longest = Math.max(...lines.map((l) => l.length));
+  const fs = Math.min(0.046, ((bt - t) * 0.86) / (longest * 0.62 + 2.2)).toFixed(4);
+  return `<span class="leather painted art-${k}" style="--base:${L.base};--dark:${L.dark};--band:${L.band};--tool:${L.tool};--ink:${L.ink};--t:${t * 100}%;--b:${(1 - bt) * 100}%;--fs2:${fs};background-image:url(art/lib/spine-${k}.webp)">
+    <span class="title"><i><b>${lines.join('<br>')}</b></i></span></span>`;
+}
+// A long title is set on two lines, broken at the space nearest the middle
+function splitTitle(t) {
+  if (t.length <= 15) return [t];
+  const mid = t.length / 2; let best = -1;
+  for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+  return best < 0 ? [t] : [t.slice(0, best), t.slice(best + 1)];
 }
 function buildShelf() {
   const shelf = $('#books');
@@ -184,7 +196,7 @@ function buildShelf() {
   // The Heroes of Wellon: Ouldeon's ledger of character sheets, lying flat at the end of the shelf
   const tome = document.createElement('button');
   tome.className = 'tome'; tome.setAttribute('aria-label', 'Open The Heroes of Wellon');
-  tome.innerHTML = '<span class="tpages"></span><span class="tcover"><b>The Heroes<br>of Wellon</b></span>';
+  tome.innerHTML = '<img class="tspine" src="art/lib/tome-spine.webp" alt=""><span class="tlabel"><b>The Heroes of Wellon</b></span>';
   tome.addEventListener('pointerenter', () => { if (!state.open) A.sfx.slide(); });
   tome.addEventListener('click', () => openBook('heroes'));
   shelf.appendChild(tome);
@@ -262,30 +274,69 @@ function shots(b, from) {
 const mod = (n) => { const m = Math.floor((n - 10) / 2); return (m >= 0 ? '+' : '\u2212') + Math.abs(m); };
 function heroIndex() {
   return `<p class="kind">Kept by Ouldeon</p><h2>The Heroes of Wellon</h2><img class="rule" src="art/ui/ui-rule.webp" alt="">
-    <ul class="hx">${SHEETS.map((h, i) => `<li><button class="hxb" data-go="${2 + i * 2}"><span class="mp"><img src="${h.portrait}" alt="" class="${h.bird ? 'bird' : ''}"><img class="ring" src="art/ui/ui-ring-gold.webp" alt=""></span><b>${esc(h.name)}</b></button></li>`).join('')}</ul>`;
+    <ul class="hx">${SHEETS.map((h, i) => `<li><button class="hxb" data-go="${2 + i * 4}"><span class="mp"><img src="${h.portrait}" alt="" class="${h.bird ? 'bird' : ''}"><img class="ring" src="art/ui/ui-ring-gold.webp" alt=""></span><b>${esc(h.name)}</b></button></li>`).join('')}</ul>`;
 }
 function heroForeword() {
   return `<h3>A word before</h3><blockquote class="fw">I keep a page for everyone who has walked a road worth telling. Most of them would rather I did not. The numbers are my own, and I am rarely wrong.<cite>Ouldeon</cite></blockquote>
     <dl class="legend">${ABILITIES.map(([k, n]) => `<div><dt>${n}</dt><dd>${{ might: 'strength of arm', agility: 'quickness of hand and foot', endurance: 'how long they last', lore: 'what they know', wits: 'how fast they think', presence: 'how a room turns to them' }[k]}</dd></div>`).join('')}</dl>
-    <p class="hint">Touch a face to turn to their page. Each page plays their song.</p>`;
+    <p class="hint">Touch a face to turn to their pages. Each one plays their song.</p>`;
 }
-function sheetLeft(h) {
-  return `<div class="sh-head"><span class="ban"><b>${esc(h.name)}</b><i>${esc(h.title)}</i></span></div>
-    <div class="sh-top"><span class="sh-pt mp"><img src="${h.portrait}" alt="" class="${h.bird ? 'bird' : ''}"><img class="ring" src="art/ui/ui-ring-gold.webp" alt=""></span>
-      <dl class="sh-facts">${h.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
-    <q class="sh-q">${esc(h.quote)}</q>
-    <h4>Background</h4><div class="sh-tale">${h.tale.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
-    ${h.looks ? `<p class="sh-look"><b>Look.</b> ${esc(h.looks)}</p>` : ''}`;
+// Each hero has two spreads in the ledger, four pages set on one grid:
+//   I The Person (portrait plate) | II Their Tale (quote, background, look)
+//   III The Reckoning (the wheel of virtues and the scores) | IV Arms and Nature (life, deed, gear, nature)
+const PARTS = ['The Person', 'Their Tale', 'The Reckoning', 'Arms and Nature'];
+const NUMERAL = ['I', 'II', 'III', 'IV'];
+function runHead(h, n) {
+  return `<header class="hs-run"><span class="hs-rule"></span><span class="hs-part"><i>${NUMERAL[n]}</i> ${PARTS[n]}</span><span class="hs-rule"></span></header>`;
 }
-function sheetRight(h) {
-  return `<h4 class="first">Abilities</h4><ul class="abil">${ABILITIES.map(([k, n]) => `<li><span class="ab-n">${n}</span><span class="ab-c"><b>${h.scores[k]}</b><i>${mod(h.scores[k])}</i></span></li>`).join('')}</ul>
-    <div class="sh-life"><span class="lf"><i>Life</i><b>${h.life ?? '?'}</b></span><span class="sk"><b>${esc(h.skill[0])}</b><i>${esc(h.skill[1])}</i></span></div>
-    <h4>Gear</h4><ul class="gear">${h.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
-    <h4>Nature</h4><dl class="traits">${h.traits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    <p class="sh-song">${h.theme ? `\u266A <b>${esc(h.theme[1])}</b>` : '\u266A Ouldeon\u2019s fire'}</p>`;
+function portraitFrame(h, cls) {
+  return `<span class="hs-frame ${cls}"><img class="hs-face" src="${h.portrait}" alt=""><img class="ring" src="art/ui/ui-ring-gold.webp" alt=""></span>`;
+}
+function sheetPerson(h) {
+  return `<div class="hs hs-a">${runHead(h, 0)}
+    ${portraitFrame(h, 'big')}
+    <div class="hs-name"><span class="ban"><b>${esc(h.name)}</b></span><i>${esc(h.title)}</i></div>
+    <dl class="hs-facts">${h.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <p class="hs-song">${h.theme ? `<span>\u266A</span> ${esc(h.theme[1])}` : '<span>\u266A</span> The fire in the hearth'}</p></div>`;
+}
+function sheetTale(h) {
+  return `<div class="hs hs-b">${runHead(h, 1)}
+    <blockquote class="hs-quote"><p>${esc(h.quote)}</p><cite>${esc(h.name)}</cite></blockquote>
+    <img class="hs-orn" src="art/ui/ui-rule.webp" alt="">
+    <div class="hs-tale">${h.tale.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+    ${h.looks ? `<p class="hs-look"><b>As they appear</b>${esc(h.looks)}</p>` : ''}</div>`;
+}
+// The wheel of virtues: six spokes, rings at 5, 10, 15 and 20, the hero's measure inked in red
+function virtueWheel(sc) {
+  const C = 120, R = 74, pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [C + Math.cos(a) * R * v / 20, C + Math.sin(a) * R * v / 20]; };
+  const ring = (v) => ABILITIES.map((_, i) => pt(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
+  const poly = ABILITIES.map(([k], i) => pt(i, sc[k]).map((n) => n.toFixed(1)).join(',')).join(' ');
+  // labels sit outside the double ring: top and bottom centred, the sides reading away from the wheel
+  const lab = ABILITIES.map(([k, n], i) => { const [x, y] = pt(i, 20 * (R + 16) / R); const anchor = i === 0 || i === 3 ? 'middle' : i < 3 ? 'start' : 'end';
+    const dy = i === 0 ? -2 : i === 3 ? 10 : 4; return `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}">${n}</text>`; }).join('');
+  const spokes = ABILITIES.map((_, i) => { const [x, y] = pt(i, 20); return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
+  const dots = ABILITIES.map(([k], i) => { const [x, y] = pt(i, sc[k]); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4"/>`; }).join('');
+  return `<svg class="hs-wheel" viewBox="-20 0 280 240" role="img" aria-label="${ABILITIES.map(([k, n]) => `${n} ${sc[k]}`).join(', ')}">
+    <circle class="w-out" cx="${C}" cy="${C}" r="${R + 6}"/><circle class="w-out2" cx="${C}" cy="${C}" r="${R + 9}"/>
+    <g class="w-grid">${[5, 10, 15, 20].map((v) => `<polygon points="${ring(v)}"/>`).join('')}${spokes}</g>
+    <polygon class="w-you" points="${poly}"/><g class="w-dot">${dots}</g>
+    <g class="w-rose"><circle cx="${C}" cy="${C}" r="5"/><circle cx="${C}" cy="${C}" r="2"/></g>
+    <g class="w-lab">${lab}</g></svg>`;
+}
+function sheetReckoning(h) {
+  return `<div class="hs hs-c">${runHead(h, 2)}
+    ${virtueWheel(h.scores)}
+    <ul class="hs-scores">${ABILITIES.map(([k, n]) => `<li><span>${n}</span><b>${h.scores[k]}</b><i>${mod(h.scores[k])}</i></li>`).join('')}</ul></div>`;
+}
+function sheetArms(h) {
+  return `<div class="hs hs-d">${runHead(h, 3)}
+    <div class="hs-deed"><svg class="hs-shield" viewBox="0 0 100 118" aria-hidden="true"><path class="s-out" d="M6 6h88v46c0 34-22 52-44 60C28 104 6 86 6 52z"/><path class="s-in" d="M13 13h74v39c0 28-18 44-37 51C31 96 13 80 13 52z"/><text class="s-l" x="50" y="40">Life</text><text class="s-n" x="50" y="78">${h.life ?? '?'}</text></svg>
+      <div class="hs-skill"><span class="hs-label">Deed</span><b>${esc(h.skill[0])}</b><p>${esc(h.skill[1])}</p></div></div>
+    <h4 class="hs-h">Gear</h4><ul class="hs-gear">${h.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
+    <h4 class="hs-h">Nature</h4><dl class="hs-nature">${h.traits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
 }
 function pagesFor(b) {
-  if (b.kind === 'heroes') return [heroIndex(), heroForeword(), ...SHEETS.flatMap((h) => [sheetLeft(h), sheetRight(h)])];
+  if (b.kind === 'heroes') return [heroIndex(), heroForeword(), ...SHEETS.flatMap((h) => [sheetPerson(h), sheetTale(h), sheetReckoning(h), sheetArms(h)])];
   const who = CAST[b.voice];
   return [
     // 0: the plate and a word from the book's hero
@@ -369,7 +420,7 @@ function showPage(p, animate = true, goingBack = false) {
 }
 // Each hero's page plays their song; the index and foreword keep Ouldeon's own
 function heroSong(p) {
-  const h = p >= 2 ? SHEETS[Math.floor((p - 2) / 2)] : null; const src = h && h.theme && h.theme[0] !== 'music/ouldeon.mp3' ? h.theme[0] : null;
+  const h = p >= 2 ? SHEETS[Math.floor((p - 2) / 4)] : null; const src = h && h.theme && h.theme[0] !== 'music/ouldeon.mp3' ? h.theme[0] : null;
   if (src === state.song) return; state.song = src;
   if (src) A.playPreview(src); else A.stopPreview();
 }
