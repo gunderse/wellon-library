@@ -92,3 +92,12 @@ the traits are Claude's drafts.
 ## v0.7.1 (21 Dec)
 
 - Eric's painted art from kit sheets Library 7 to 9: the twelve rune roundels on the door (a dimmed copy at rest, the full copy lighting over it), a halo for a chosen rune, ember sockets that count a knock, the painted index button, seven heroes standing full length on page IV of their sheets (one shared scale, so Ouldeon and Pike stand shorter), and the green Heroes ledger on the shelf.
+
+## v0.7.2 (21 Dec)
+
+- The door is sealed with Eric's rune knock (src/lock.js).
+- Ouldeon and the heroes speak: the 56 lines Eric recorded with voice-gen (kit voice/library) are in voice/.
+- The Heroes ledger's title is inked in the painting's own coordinates, slanted with its label.
+- The shelf is Eric's painted shelf (lib-04 cell 15): its carved brackets at the ends, the board repeating between them.
+- Page turns: each outer margin of a book is a full-height strip that turns the page, its arrow at the middle of the side.
+- Alance's medallion shows his whole beak. The old drawn stair stripes by Alance are gone; the stair is a hidden touch spot.

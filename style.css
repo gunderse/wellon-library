@@ -743,7 +743,7 @@ body.tall .candle { display: none; }
 .has-fig .hs-h { margin-top: calc(var(--u) * 4); }
 .book.single .hs-figwrap { height: calc(var(--u) * 40); }
 /* keep the titles clear of the medallions at the top right on narrow screens */
-@media (max-width: 700px) { .doortitle, #room h1 { padding-left: calc(clamp(40px, 6.4vmin, 56px) * 2 + 22px); padding-right: calc(clamp(40px, 6.4vmin, 56px) * 2 + 22px); box-sizing: border-box; } }
+@media (max-width: 700px) { .doortitle { padding-left: calc(clamp(40px, 6.4vmin, 56px) * 2 + 22px); padding-right: calc(clamp(40px, 6.4vmin, 56px) * 2 + 22px); box-sizing: border-box; } }
 
 /* The Heroes of Wellon: Eric's painted green ledger, its title inked on the paper label */
 .tome { width: calc(var(--spineH) * .82); height: calc(var(--spineH) * .82 * 369 / 720); margin-left: calc(var(--spineH) * .04); }
@@ -765,3 +765,33 @@ body.tall .candle { display: none; }
 .hs-d.has-fig .hs-nature div { grid-template-columns: 1fr; gap: calc(var(--u) * .6); }
 .hs-d.has-fig .hs-nature dd { font-size: calc(var(--u) * 3.2); }
 .book.single .hs-d.has-fig .hs-figwrap { height: auto; }
+
+/* ---------------- v0.7.2: the painted shelf ---------------- */
+/* Eric's painted shelf: its two carved brackets stay whole at the ends, the board and apron repeat between them */
+.plank { background: none; border-radius: 0; box-shadow: none; left: -7%; right: -7%;
+  height: calc(var(--spineH) * .24); bottom: calc(var(--spineH) * -.214);
+  border-style: solid; border-width: 0 calc(var(--spineH) * .24 * 150 / 206); border-color: transparent;
+  border-image: url(art/lib/shelf-hi.webp) 0 150 fill / 0 calc(var(--spineH) * .24 * 150 / 206) round;
+  filter: drop-shadow(0 14px 18px rgba(0,0,0,.6)); }
+.plank::before { display: none; }
+.plank::after { top: 92%; }
+/* the Heroes ledger: one drawing, so the inked title always sits on its label */
+.tome .tlabel2 { display: none; }
+.tome svg.tbook { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tome .tink text { font: 400 22px 'Fell', serif; fill: #3a2412; text-anchor: middle; letter-spacing: .02em; opacity: .9; }
+
+/* page turns: each outer margin is a full-height strip that turns the page, its arrow at the middle of the side */
+.foot > .turn { top: 0; bottom: 0; width: 4.2%; height: auto; aspect-ratio: auto; border-radius: 0; background: none; transform: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; }
+.foot > .turn.prev { left: -.6%; } .foot > .turn.next { right: -.6%; }
+.foot > .turn span { width: calc(var(--bh) * .058); aspect-ratio: 1; flex: none; border-radius: 50%; display: grid; place-items: center; transform: none;
+  background: radial-gradient(circle, rgba(150,110,50,.2), transparent 70%); transition: transform .2s, background .2s; }
+.foot > .turn::before { content: ''; position: absolute; inset: 0; border-radius: 8px; opacity: 0; transition: opacity .25s;
+  background: linear-gradient(90deg, rgba(150,110,50,.14), transparent); }
+.foot > .turn.next::before { background: linear-gradient(270deg, rgba(150,110,50,.14), transparent); }
+.foot > .turn:hover::before, .foot > .turn:focus-visible::before { opacity: 1; }
+.foot > .turn:hover span, .foot > .turn:focus-visible span { transform: scale(1.15); background: radial-gradient(circle, rgba(150,110,50,.32), transparent 70%); }
+.foot > .turn:hover { transform: none; }
+.book.single .foot > .turn { width: 7%; bottom: 0; }
+/* the stair is only a hidden spot to touch now: the painted room already shows the stair */
+.stair, .stair:hover { background: none; -webkit-mask: none; mask: none; opacity: 1; }

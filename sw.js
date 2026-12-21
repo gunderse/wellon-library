@@ -1,5 +1,5 @@
 // The library's own service worker. Its scope is only this site's folder, so it never touches a game's files.
-const V = 'lib-0.7.1';
+const V = 'lib-0.7.2';
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'src/main.js', 'src/books.js', 'src/lock.js', 'src/knock.js', 'src/heroes.js', 'src/runes.js', 'src/lines.js', 'src/audio.js', 'src/emblems.js',
   'fonts/im-fell-english-sc-latin-400-normal.woff2', 'fonts/nunito-latin-700-normal.woff2',
   'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', 'art/ui/ui-ring.webp', 'art/ui/ui-close.webp', 'art/ui/ui-rule.webp',

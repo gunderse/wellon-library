@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.1';
+export const VERSION = '0.7.2';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -199,7 +199,9 @@ function buildShelf() {
   // The Heroes of Wellon: Ouldeon's ledger of character sheets, lying flat at the end of the shelf
   const tome = document.createElement('button');
   tome.className = 'tome'; tome.setAttribute('aria-label', 'Open The Heroes of Wellon');
-  tome.innerHTML = '<img class="tbook" src="art/lib/tome.webp" alt=""><span class="tlabel2"><b>The Heroes<br>of Wellon</b></span>';
+  // the title is inked onto the painted label in the painting's own coordinates, slanted with the label
+  tome.innerHTML = '<svg class="tbook" viewBox="0 0 720 369" aria-hidden="true"><image href="art/lib/tome.webp" width="720" height="369"/>'
+    + '<g class="tink" transform="matrix(1 .2333 -.0347 .993 155 171)"><text x="75" y="31">The Heroes</text><text x="75" y="57">of Wellon</text></g></svg>';
   tome.addEventListener('pointerenter', () => { if (!state.open) A.sfx.slide(); });
   tome.addEventListener('click', () => openBook('heroes'));
   shelf.appendChild(tome);
