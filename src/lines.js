@@ -17,6 +17,8 @@ export const LINES = {
   'door-wrong-1': [O, 'No. That was a knock, but it was not ours.'],
   'door-wrong-2': [O, 'The oak is patient. I am less so. Three knots, in their order.'],
   'door-rest': [O, 'Sit a moment. The oak is thinking, and it thinks slowly.'],
+  'heroes-open': [O, 'My ledger of the people worth a page. Do not tell them I keep it.'],
+  'heroes-again': [O, 'Back to the ledger. Looking for yourself? You are not in it yet.'],
   'door-first': [O, 'You know the knots. Then you were expected. Come in.'],
   'door-return': [O, 'You again. The knots remember your fingers.'],
   'welcome-first': [O, 'A visitor. Wipe your feet. The tree remembers mud.'],

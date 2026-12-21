@@ -19,37 +19,17 @@
 </head>
 <body>
   <section id="door" class="scene" aria-label="The door of the Great Oak">
-    <svg class="doorart" viewBox="0 -70 400 680" preserveAspectRatio="xMidYMax meet" role="group" aria-label="The knots of the door">
+    <svg class="doorart" viewBox="640 600 765 1150" preserveAspectRatio="xMidYMid meet" role="group" aria-label="The knots of the door">
       <defs>
-        <filter id="bark" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.18" numOctaves="4" seed="3"/>
-          <feColorMatrix values="0 0 0 0 .22  0 0 0 0 .14  0 0 0 0 .08  0 0 0 1.4 -.3"/>
-          <feComposite in2="SourceGraphic" operator="in"/>
-        </filter>
-        <filter id="grain" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.09" numOctaves="3" seed="9"/>
-          <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .36  0 0 0 0 .2  0 0 0 .9 -.15"/>
-          <feComposite in2="SourceGraphic" operator="in"/>
-        </filter>
-        <radialGradient id="trunkShade" cx="50%" cy="55%" r="60%">
-          <stop offset="0" stop-color="#4a2f1a"/><stop offset=".7" stop-color="#22140a"/><stop offset="1" stop-color="#0a0604"/>
-        </radialGradient>
-        <linearGradient id="doorWood" x1="0" x2="1">
-          <stop offset="0" stop-color="#3a2314"/><stop offset=".5" stop-color="#6a4528"/><stop offset="1" stop-color="#3a2314"/>
-        </linearGradient>
+        <radialGradient id="doorLight" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(255,214,140,.95)"/><stop offset=".6" stop-color="rgba(255,170,70,.45)"/><stop offset="1" stop-color="rgba(255,150,50,0)"/></radialGradient>
         <radialGradient id="knotLit"><stop offset="0" stop-color="#fff2c2"/><stop offset=".45" stop-color="#f0b43c"/><stop offset="1" stop-color="#8a5a14"/></radialGradient>
         <radialGradient id="knotGlow"><stop offset="0" stop-color="rgba(255,200,90,.65)"/><stop offset="1" stop-color="rgba(255,170,60,0)"/></radialGradient>
+        <clipPath id="doorShape"><path d="M800 1656V960a222 216 0 0 1 444 0v696z"/></clipPath>
       </defs>
-      <rect x="-1400" y="-400" width="3200" height="1100" fill="url(#trunkShade)"/>
-      <rect x="-1400" y="-400" width="3200" height="1100" fill="#000" filter="url(#bark)" opacity=".9"/>
-      <path class="leak" d="M52 600V222a148 148 0 0 1 296 0v378" fill="none" stroke="#ffb54a" stroke-width="5"/>
-      <g class="leaf">
-        <path d="M60 600V222a140 140 0 0 1 280 0v378z" fill="url(#doorWood)"/>
-        <path d="M60 600V222a140 140 0 0 1 280 0v378z" fill="#000" filter="url(#grain)"/>
-        <path d="M60 600V222a140 140 0 0 1 280 0v378z" fill="none" stroke="#1a0e06" stroke-width="6"/>
-        <g id="knots"></g>
-      </g>
-      <path d="M-600 610c200-20 420-10 560-30 60-8 90-36 110-60 14 30 40 60 90 90zM1000 610c-200-20-420-10-560-30-60-8-90-36-110-60-14 30-40 60-90 90z" fill="#140b05"/><rect x="-1400" y="606" width="3200" height="400" fill="#140b05"/>
+      <rect x="-3000" y="-3000" width="8048" height="8048" fill="#07090c"/>
+      <image href="art/lib/door.webp" x="0" y="0" width="2048" height="2048" preserveAspectRatio="none"/>
+      <path class="leak" d="M800 1656V960a222 216 0 0 1 444 0v696" fill="none" stroke="#ffb54a" stroke-width="10"/>
+      <g class="leaf"><rect class="spill" clip-path="url(#doorShape)" x="780" y="720" width="484" height="960" fill="url(#doorLight)"/><g id="knots"></g></g>
     </svg>
     <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <h1 class="doortitle">The Library in the Great Oak</h1>
@@ -63,23 +43,24 @@
 
   <section id="room" class="scene" hidden aria-label="Ouldeon's library">
     <canvas id="wall" aria-hidden="true"></canvas>
-    <div class="beam" aria-hidden="true"></div>
     <button id="stair" class="stair" aria-label="The stair"><span></span></button>
     <header class="plaque">
       <h1>The Library in the Great Oak</h1>
       <p>Each book is a game. Choose one.</p>
     </header>
     <div class="shelfwrap">
-      <span class="candle l" aria-hidden="true"><i></i></span>
+      <span class="candle l" aria-hidden="true"><img src="art/lib/candle.webp" alt=""><i></i></span>
       <div id="books" class="books" role="list"></div>
-      <span class="candle r" aria-hidden="true"><i></i></span>
+      <span class="candle r" aria-hidden="true"><img src="art/lib/candle.webp" alt=""><i></i></span>
       <div class="plank" aria-hidden="true"></div>
     </div>
-    <button id="ouldeon" class="keeper" aria-label="Ouldeon">
-      <img class="pt" src="art/portraits/ouldeon.webp" alt="">
-      <img class="ring" src="art/ui/ui-ring-gold.webp" alt="">
-      <span class="name">Ouldeon</span>
+    <button id="ouldeon" class="keeper" data-pose="read" aria-label="Ouldeon">
+      <img class="ps read" src="art/lib/ould-read.webp" alt="">
+      <img class="ps speak" src="art/lib/ould-speak.webp" alt="">
+      <img class="ps point" src="art/lib/ould-point.webp" alt="">
+      <img class="ps laugh" src="art/lib/ould-laugh.webp" alt="">
     </button>
+    <button id="alance" class="alance" aria-label="Alance"><img class="perch" src="art/lib/alance-perch.webp" alt=""><img class="fly" src="art/lib/alance-fly.webp" alt=""></button>
     <nav class="hud" aria-label="Sound">
       <button id="btnInstall" class="md install" hidden aria-label="Keep the library on this device"><span>Keep</span></button>
       <button id="btnMusic" class="md" aria-label="Music"><img src="art/ui/ui-md-music.webp" alt=""></button>

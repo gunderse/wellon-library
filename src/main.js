@@ -4,9 +4,10 @@ import { CAST, LINES, VISITS, IDLE } from './lines.js';
 import { emblem } from './emblems.js';
 import * as A from './audio.js';
 import { LOCK } from './lock.js';
+import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -20,8 +21,12 @@ function showCaption(who, text) {
   capImg.src = c.portrait; capImg.alt = c.name; capName.textContent = c.name; capText.textContent = text;
   cap.classList.remove('show'); void cap.offsetWidth; cap.classList.add('show');
   $('#ouldeon').classList.toggle('talking', who === 'ouldeon');
+  if (who === 'ouldeon') pose(/\b(ha|laugh|joke|smile|enjoy|pretend)\b/i.test(text) ? 'laugh' : 'speak');
 }
-function hideCaption() { cap.classList.remove('show'); $('#ouldeon').classList.remove('talking'); }
+// Ouldeon in his chair: reading, speaking, pointing (a book is open) or amused
+function pose(p) { const el = $('#ouldeon'); if (el) el.dataset.pose = p; }
+function restPose() { pose(state.open ? 'point' : 'read'); }
+function hideCaption() { cap.classList.remove('show'); $('#ouldeon').classList.remove('talking'); restPose(); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Speak a list of line keys in order. A newer call cuts off an older one.
 async function say(keys, { hold = 0 } = {}) {
@@ -45,25 +50,26 @@ function quiet() { speechToken++; A.stopVoice(); hideCaption(); }
 // ---------------- The door ----------------
 const knots = [];
 function buildDoor() {
-  const g = $('#knots'); const cx = 200, cy = 330, r = 96;
+  // Twelve painted knots in a ring on the painted door (painting coordinates, 2048 square)
+  const g = $('#knots'); const cx = 1022, cy = 1130, rx = 150, ry = 178;
   for (let i = 0; i < 12; i++) {
     const a = -Math.PI / 2 + i * Math.PI / 6;
     const k = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    k.setAttribute('class', 'knot'); k.setAttribute('transform', `translate(${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)})`);
-    k.innerHTML = '<circle class="hit" r="25"/><circle class="glow" r="22"/><ellipse class="ring" rx="13" ry="11"/><ellipse class="core" rx="7" ry="6"/>';
+    k.setAttribute('class', 'knot'); k.setAttribute('transform', `translate(${(cx + rx * Math.cos(a)).toFixed(1)} ${(cy + ry * Math.sin(a)).toFixed(1)})`);
+    k.innerHTML = '<circle class="hit" r="44"/><circle class="glow" r="58"/><image class="kdark" href="art/lib/knot.webp" x="-31" y="-38" width="62" height="77"/><image class="core" href="art/lib/knot-lit.webp" x="-31" y="-38" width="62" height="77"/>';
     k.dataset.i = i; k.setAttribute('aria-label', `Knot at ${i || 12} o\u2019clock`);
     k.addEventListener('click', (e) => { e.stopPropagation(); tapKnot(i); });
     g.appendChild(k); knots.push(k);
   }
   // Three ember sockets below the ring count the taps of a knock
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.setAttribute('id', 'pips'); p.setAttribute('class', 'pips');
-  p.innerHTML = [-26, 0, 26].map((dx) => `<g class="pip" transform="translate(${cx + dx} ${cy + r + 52})"><circle class="pglow" r="15"/><circle class="psock" r="7.5"/></g>`).join('');
+  p.innerHTML = [-46, 0, 46].map((dx) => `<g class="pip" transform="translate(${cx + dx} ${cy + ry + 120})"><circle class="pglow" r="26"/><circle class="psock" r="12"/></g>`).join('');
   g.parentNode.appendChild(p);
 }
 let doorReady = false;
 async function wakeDoor() {
   // Light the knots as the room's art loads (at least a short, steady sequence).
-  const urls = ['art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', ...BOOKS.filter((b) => b.plate).map((b) => b.plate)];
+  const urls = ['art/lib/room.webp', 'art/lib/knot-lit.webp', 'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', ...BOOKS.filter((b) => b.plate).map((b) => b.plate)];
   let loaded = 0; const total = urls.length;
   urls.forEach((u) => { const im = new Image(); im.onload = im.onerror = () => loaded++; im.src = u; });
   const step = visited ? 90 : 170;
@@ -150,31 +156,38 @@ async function enter() {
   const welcome = back ? 'return-from-game' : !visited ? 'welcome-first' : (h >= 22 || h < 5) ? 'welcome-night' : (h >= 5 && h < 11) ? 'welcome-morning' : 'welcome-return';
   sessionStorage.removeItem('lib-left');
   const hash = decodeURIComponent(location.hash.slice(1));
-  if (hash && BOOKS.some((b) => b.id === hash && b.status === 'published')) openBook(hash);
+  if (hash && (hash === 'heroes' || BOOKS.some((b) => b.id === hash && b.status === 'published'))) openBook(hash);
   else say(welcome);
   state.lastActivity = Date.now();
 }
 
 // ---------------- The room ----------------
+const SPINE = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'adventure-begins': 'sealed', untitled: 'untitled' };
 function spineMarkup(b) {
   const L = b.leather;
-  return `<span class="leather" style="--base:${L.base};--dark:${L.dark};--band:${L.band};--tool:${L.tool};--ink:${L.ink}">
-    <span class="bands"></span><span class="title">${b.title}</span><span class="emb">${emblem(b.emblem, L.tool)}</span>
-    ${b.status === 'sealed' ? '<span class="wax"></span>' : ''}</span>`;
+  return `<span class="leather painted" style="--base:${L.base};--dark:${L.dark};--band:${L.band};--tool:${L.tool};--ink:${L.ink};background-image:url(art/lib/spine-${SPINE[b.id]}.webp)">
+    <span class="title"><i>${b.title}</i></span></span>`;
 }
 function buildShelf() {
   const shelf = $('#books');
   BOOKS.forEach((b, i) => {
     const el = document.createElement('button');
-    el.className = `spine ${b.status}`; el.dataset.id = b.id; el.style.setProperty('--w', [1, 0.92, 1.08, 0.96, 0.9, 0.84][i]);
-    el.style.setProperty('--h', [1, 0.95, 0.98, 0.92, 0.9, 0.86][i]);
+    el.className = `spine ${b.status}`; el.dataset.id = b.id; el.style.setProperty('--w', [1, 0.97, 1.03, 1, 0.98, 1.3][i]);
+    el.style.setProperty('--h', [1, 0.96, 0.99, 0.94, 0.92, 0.88][i]);
     el.setAttribute('aria-label', b.status === 'sealed' ? `${b.title}, sealed` : `Open ${b.title}`);
-    el.style.setProperty('--fs', Math.min(0.06, 0.56 / (b.title.length * 0.53)).toFixed(4));
+    el.style.setProperty('--fs', Math.min(0.052, 0.5 / (b.title.length * 0.53)).toFixed(4));
     el.innerHTML = spineMarkup(b);
     el.addEventListener('pointerenter', () => { if (!state.open) A.sfx.slide(); });
     el.addEventListener('click', () => (b.status === 'sealed' ? sealed(el, b) : openBook(b.id)));
     shelf.appendChild(el);
   });
+  // The Heroes of Wellon: Ouldeon's ledger of character sheets, lying flat at the end of the shelf
+  const tome = document.createElement('button');
+  tome.className = 'tome'; tome.setAttribute('aria-label', 'Open The Heroes of Wellon');
+  tome.innerHTML = '<span class="tpages"></span><span class="tcover"><b>The Heroes<br>of Wellon</b></span>';
+  tome.addEventListener('pointerenter', () => { if (!state.open) A.sfx.slide(); });
+  tome.addEventListener('click', () => openBook('heroes'));
+  shelf.appendChild(tome);
   // Links for screen readers and search engines
   $('#srList').innerHTML = BOOKS.filter((b) => b.url).map((b) => `<li><a href="${b.url}">${b.title}: ${b.kind}</a></li>`).join('');
 }
@@ -184,49 +197,27 @@ function sealed(el, b) {
   say(b.sealed);
 }
 
-// Back wall of books, painted once per size
+// The room: Eric's painting of the library inside the Great Oak, fitted to cover the screen around its focus
+const roomImg = new Image(); roomImg.src = 'art/lib/room.webp';
 function drawBackShelves() {
   const c = $('#wall'); const dpr = Math.min(2, devicePixelRatio || 1);
-  const W = innerWidth, H = innerHeight; c.width = W * dpr; c.height = H * dpr;
+  const W = innerWidth + 24, H = innerHeight + 24; c.width = W * dpr; c.height = H * dpr;
   const g = c.getContext('2d'); g.scale(dpr, dpr);
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  // living heartwood wall
-  const bg = g.createRadialGradient(W / 2, H * 0.55, 40, W / 2, H * 0.5, Math.max(W, H) * 0.8);
-  bg.addColorStop(0, '#5a3a22'); bg.addColorStop(0.5, '#35210f'); bg.addColorStop(1, '#120a05');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  // growth rings and grain
-  g.globalAlpha = 0.07; g.strokeStyle = '#d9a86a';
-  for (let i = 0; i < 70; i++) { g.lineWidth = 1 + rnd() * 2; g.beginPath();
-    const x = rnd() * W; g.moveTo(x, -10);
-    for (let y = 0; y < H + 20; y += 20) g.lineTo(x + Math.sin(y / 60 + i) * 8 + (rnd() - 0.5) * 3, y);
-    g.stroke(); }
-  g.globalAlpha = 1;
-  const rows = H > W ? 5 : 4; const top = H * 0.06, bottom = H * 0.86, rowH = (bottom - top) / rows;
-  const hues = ['#5b2a1f', '#2f4a32', '#6a4a22', '#3a2a40', '#7a5a34', '#24364a', '#4f3a26', '#6b3424', '#3e4a2a', '#2a2a2a'];
-  for (let r = 0; r < rows; r++) {
-    const baseY = top + rowH * (r + 1);
-    const curve = (x) => -Math.pow((x - W / 2) / (W / 2), 2) * rowH * 0.18;
-    let x = -10;
-    while (x < W + 10) {
-      const bw = 8 + rnd() * 16, bh = rowH * (0.58 + rnd() * 0.3), y = baseY + curve(x);
-      if (rnd() < 0.05) { x += bw * 2; continue; }
-      const col = hues[(rnd() * hues.length) | 0]; const lean = rnd() < 0.06 ? (rnd() - 0.5) * 0.25 : 0;
-      g.save(); g.translate(x, y); g.rotate(lean);
-      const sg = g.createLinearGradient(0, 0, bw, 0); sg.addColorStop(0, '#000'); sg.addColorStop(0.25, col); sg.addColorStop(0.7, col); sg.addColorStop(1, '#000');
-      g.fillStyle = sg; g.fillRect(0, -bh, bw - 1, bh);
-      g.fillStyle = 'rgba(214,170,90,.45)'; g.fillRect(1, -bh * 0.85, bw - 3, 1.5); g.fillRect(1, -bh * 0.2, bw - 3, 1.5);
-      g.restore(); x += bw;
-    }
-    // shelf plank
-    g.beginPath(); for (let px = 0; px <= W; px += 8) g.lineTo(px, baseY + curve(px)); g.lineTo(W, baseY + curve(W) + 12);
-    for (let px = W; px >= 0; px -= 8) g.lineTo(px, baseY + curve(px) + 12); g.closePath();
-    const pg = g.createLinearGradient(0, baseY, 0, baseY + 12); pg.addColorStop(0, '#7a5232'); pg.addColorStop(1, '#2a180c');
-    g.fillStyle = pg; g.fill();
-  }
-  // darken the wall so the featured shelf stands forward
-  const v = g.createRadialGradient(W / 2, H * 0.62, Math.min(W, H) * 0.2, W / 2, H * 0.5, Math.max(W, H) * 0.75);
-  v.addColorStop(0, 'rgba(10,5,2,.35)'); v.addColorStop(1, 'rgba(6,3,1,.88)');
-  g.fillStyle = v; g.fillRect(0, 0, W, H);
+  const paint = () => {
+    const S = 2048, k = Math.max(W / S, H / S) * (H > W ? 1.02 : 1.04);
+    const fx = 0.5, fy = H > W ? 0.56 : 0.6; // keep the hearth, stair and middle in view
+    const dw = S * k, dh = S * k;
+    const x = Math.min(0, Math.max(W - dw, W / 2 - fx * dw)), y = Math.min(0, Math.max(H - dh, H / 2 - fy * dh));
+    g.clearRect(0, 0, W, H); g.drawImage(roomImg, x, y, dw, dh);
+    // keep the title and the caption legible, and the books the brightest thing
+    const top = g.createLinearGradient(0, 0, 0, H * 0.3); top.addColorStop(0, 'rgba(8,4,2,.7)'); top.addColorStop(1, 'rgba(8,4,2,0)');
+    g.fillStyle = top; g.fillRect(0, 0, W, H * 0.3);
+    const bot = g.createLinearGradient(0, H * 0.62, 0, H); bot.addColorStop(0, 'rgba(8,4,2,0)'); bot.addColorStop(1, 'rgba(8,4,2,.72)');
+    g.fillStyle = bot; g.fillRect(0, H * 0.62, W, H * 0.38);
+    const vg = g.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.8);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  };
+  if (roomImg.complete && roomImg.naturalWidth) paint(); else roomImg.onload = paint;
 }
 
 // Dust in the candlelight
@@ -267,7 +258,34 @@ function shots(b, from) {
     <figure class="shot"><button class="sh" data-shot="${from + i}" aria-label="See it larger: ${esc(c)}"><img src="${src}-s.webp" alt="" loading="lazy"></button>
     <figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>`;
 }
+// ---------------- The Heroes of Wellon: character sheets ----------------
+const mod = (n) => { const m = Math.floor((n - 10) / 2); return (m >= 0 ? '+' : '\u2212') + Math.abs(m); };
+function heroIndex() {
+  return `<p class="kind">Kept by Ouldeon</p><h2>The Heroes of Wellon</h2><img class="rule" src="art/ui/ui-rule.webp" alt="">
+    <ul class="hx">${SHEETS.map((h, i) => `<li><button class="hxb" data-go="${2 + i * 2}"><span class="mp"><img src="${h.portrait}" alt="" class="${h.bird ? 'bird' : ''}"><img class="ring" src="art/ui/ui-ring-gold.webp" alt=""></span><b>${esc(h.name)}</b></button></li>`).join('')}</ul>`;
+}
+function heroForeword() {
+  return `<h3>A word before</h3><blockquote class="fw">I keep a page for everyone who has walked a road worth telling. Most of them would rather I did not. The numbers are my own, and I am rarely wrong.<cite>Ouldeon</cite></blockquote>
+    <dl class="legend">${ABILITIES.map(([k, n]) => `<div><dt>${n}</dt><dd>${{ might: 'strength of arm', agility: 'quickness of hand and foot', endurance: 'how long they last', lore: 'what they know', wits: 'how fast they think', presence: 'how a room turns to them' }[k]}</dd></div>`).join('')}</dl>
+    <p class="hint">Touch a face to turn to their page. Each page plays their song.</p>`;
+}
+function sheetLeft(h) {
+  return `<div class="sh-head"><span class="ban"><b>${esc(h.name)}</b><i>${esc(h.title)}</i></span></div>
+    <div class="sh-top"><span class="sh-pt mp"><img src="${h.portrait}" alt="" class="${h.bird ? 'bird' : ''}"><img class="ring" src="art/ui/ui-ring-gold.webp" alt=""></span>
+      <dl class="sh-facts">${h.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+    <q class="sh-q">${esc(h.quote)}</q>
+    <h4>Background</h4><div class="sh-tale">${h.tale.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+    ${h.looks ? `<p class="sh-look"><b>Look.</b> ${esc(h.looks)}</p>` : ''}`;
+}
+function sheetRight(h) {
+  return `<h4 class="first">Abilities</h4><ul class="abil">${ABILITIES.map(([k, n]) => `<li><span class="ab-n">${n}</span><span class="ab-c"><b>${h.scores[k]}</b><i>${mod(h.scores[k])}</i></span></li>`).join('')}</ul>
+    <div class="sh-life"><span class="lf"><i>Life</i><b>${h.life ?? '?'}</b></span><span class="sk"><b>${esc(h.skill[0])}</b><i>${esc(h.skill[1])}</i></span></div>
+    <h4>Gear</h4><ul class="gear">${h.gear.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
+    <h4>Nature</h4><dl class="traits">${h.traits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <p class="sh-song">${h.theme ? `\u266A <b>${esc(h.theme[1])}</b>` : '\u266A Ouldeon\u2019s fire'}</p>`;
+}
 function pagesFor(b) {
+  if (b.kind === 'heroes') return [heroIndex(), heroForeword(), ...SHEETS.flatMap((h) => [sheetLeft(h), sheetRight(h)])];
   const who = CAST[b.voice];
   return [
     // 0: the plate and a word from the book's hero
@@ -293,18 +311,20 @@ function pagesFor(b) {
     shots(b, 0), shots(b, 2)
   ];
 }
+const COVER = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads' };
 function bookMarkup(b) {
   const pages = pagesFor(b);
-  return `
+  const cover = COVER[b.id] ? `<div class="coverflip" aria-hidden="true"><img src="art/lib/cover-${COVER[b.id]}.webp" alt=""><b>${esc(b.title)}</b></div>` : '';
+  return `${cover}
   <button class="close" aria-label="Close the book"><img src="art/ui/ui-close.webp" alt=""></button>
-  <nav class="ribbons" aria-label="Chapters">${TABS.map(([t, p], i) => `<button class="rib r${i}" data-go="${p}"><span>${t}</span></button>`).join('')}</nav>
+  <nav class="ribbons" aria-label="Chapters">${(b.kind === 'heroes' ? [['Index', 0]] : TABS).map(([t, p], i) => `<button class="rib r${i}" data-go="${p}"><span>${t}</span></button>`).join('')}</nav>
   <div class="pages">
     ${pages.map((html, i) => `<section class="page p${i} ${i % 2 ? 'right' : 'left'}" data-p="${i}"><div class="pc">${html}</div><span class="folio">${i + 1}</span></section>`).join('')}
     <div class="leaf" aria-hidden="true"></div>
   </div>
   <div class="foot">
     <button class="turn prev" aria-label="Previous page"><span>\u2039</span></button>
-    <a class="begin" href="${b.url}"><span>Begin</span></a>
+    ${b.url ? `<a class="begin" href="${b.url}"><span>Begin</span></a>` : ''}
     <button class="turn next" aria-label="Next page"><span>\u203A</span></button>
   </div>`;
 }
@@ -323,7 +343,7 @@ function sizeBook() {
   book.classList.toggle('single', !spread);
   if (was !== !spread) showPage(state.page, false);
 }
-const pageCount = 8;
+let pageCount = 8;
 function showPage(p, animate = true) {
   const book = $('#book'); if (!book) return;
   const single = book.classList.contains('single');
@@ -338,19 +358,27 @@ function showPage(p, animate = true) {
     book.querySelectorAll('.rib').forEach((r) => r.classList.toggle('on', single ? +r.dataset.go === p - (p % 2) : +r.dataset.go === p));
     book.querySelector('.prev').disabled = p === 0;
     book.querySelector('.next').disabled = p >= pageCount - (single ? 1 : 2);
+    if (book.classList.contains('heroes')) heroSong(p);
   };
   if (!animate || reduced || old === p) { apply(); return; }
   const leaf = book.querySelector('.leaf'); const fwd = p > old;
   leaf.className = `leaf ${single ? 's' : 'd'} ${fwd ? 'fwd' : 'back'}`; void leaf.offsetWidth; leaf.classList.add('go');
   A.sfx.page(); setTimeout(apply, 260); setTimeout(() => { leaf.className = 'leaf'; }, 620);
 }
+// Each hero's page plays their song; the index and foreword keep Ouldeon's own
+function heroSong(p) {
+  const h = p >= 2 ? SHEETS[Math.floor((p - 2) / 2)] : null; const src = h && h.theme && h.theme[0] !== 'music/ouldeon.mp3' ? h.theme[0] : null;
+  if (src === state.song) return; state.song = src;
+  if (src) A.playPreview(src); else A.stopPreview();
+}
 function openBook(id) {
-  const b = BOOKS.find((x) => x.id === id); if (!b || b.status !== 'published') return;
+  const b = id === 'heroes' ? HERO_BOOK : BOOKS.find((x) => x.id === id); if (!b || b.status !== 'published') return;
   activity(); A.unlock();
-  state.open = b; state.page = 0;
-  const spine = $(`.spine[data-id="${id}"]`); spine && spine.classList.add('out');
+  state.open = b; state.page = 0; pose('point');
+  const spine = id === 'heroes' ? $('.tome') : $(`.spine[data-id="${id}"]`); spine && spine.classList.add('out');
   const layer = $('#bookLayer'); layer.hidden = false;
-  layer.innerHTML = `<div id="book" class="book" role="dialog" aria-modal="true" aria-label="${esc(b.title)}">${bookMarkup(b)}</div>`;
+  layer.innerHTML = `<div id="book" class="book ${b.kind || ''}" role="dialog" aria-modal="true" aria-label="${esc(b.title)}">${bookMarkup(b)}</div>`;
+  pageCount = $('#book').querySelectorAll('.page').length;
   const book = $('#book');
   const L = b.leather;
   for (const [k, v] of Object.entries({ base: L.base, dark: L.dark, tool: L.tool, band: L.band })) book.style.setProperty(`--${k}`, v);
@@ -363,12 +391,14 @@ function openBook(id) {
   }
   requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
   A.sfx.slide(); setTimeout(() => A.sfx.thud(), reduced ? 0 : 520); setTimeout(() => A.sfx.page(), reduced ? 0 : 780);
-  A.playPreview(b.preview);
+  state.song = null;
+  if (b.preview) A.playPreview(b.preview);
   const n = (state.opens[id] = (state.opens[id] || 0) + 1);
-  say(n === 1 ? b.select : b.margin[(n - 2) % 2]);
+  if (b.kind === 'heroes') say(n === 1 ? 'heroes-open' : 'heroes-again');
+  else say(n === 1 ? b.select : b.margin[(n - 2) % 2]);
   if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
   book.querySelector('.close').addEventListener('click', closeBook);
-  book.querySelector('.margin').addEventListener('click', () => {
+  book.querySelector('.margin')?.addEventListener('click', () => {
     const m = book.dataset.m === '1' ? 1 : 0; say(b.margin[m]);
     book.dataset.m = m ? '0' : '1';
     book.querySelector('.mq q').textContent = LINES[b.margin[m ? 0 : 1]][1];
@@ -376,7 +406,8 @@ function openBook(id) {
   book.querySelector('.prev').addEventListener('click', () => { activity(); showPage(state.page - (book.classList.contains('single') ? 1 : 2)); });
   book.querySelector('.next').addEventListener('click', () => { activity(); showPage(state.page + (book.classList.contains('single') ? 1 : 2)); });
   book.querySelectorAll('.rib').forEach((r) => r.addEventListener('click', () => { activity(); showPage(+r.dataset.go); }));
-  book.querySelector('.begin').addEventListener('click', (e) => { e.preventDefault(); begin(b); });
+  book.querySelector('.begin')?.addEventListener('click', (e) => { e.preventDefault(); begin(b); });
+  book.querySelectorAll('.hxb').forEach((x) => x.addEventListener('click', () => { activity(); showPage(+x.dataset.go); }));
   book.querySelectorAll('.sh').forEach((el) => el.addEventListener('click', () => { activity(); viewShot(b, +el.dataset.shot); }));
   // Swipe to turn pages
   let sx = null;
@@ -422,9 +453,9 @@ function hideShot() {
 }
 function closeBook() {
   if (!state.open) return; activity(); hideShot();
-  const id = state.open.id; state.open = null;
+  const id = state.open.id; state.open = null; restPose();
   const layer = $('#bookLayer'); layer.classList.remove('show');
-  $(`.spine[data-id="${id}"]`)?.classList.remove('out');
+  (id === 'heroes' ? $('.tome') : $(`.spine[data-id="${id}"]`))?.classList.remove('out');
   A.stopPreview(); A.sfx.thud(); say('book-close');
   history.replaceState(null, '', location.pathname + location.search);
   setTimeout(() => { if (!state.open) { layer.hidden = true; layer.innerHTML = ''; } }, reduced ? 0 : 650);
@@ -445,6 +476,7 @@ function activity() { state.lastActivity = Date.now(); }
 setInterval(() => {
   if (!state.inRoom || state.open || document.hidden) return;
   if (Date.now() - state.lastActivity < 38000) return;
+  if (Math.random() < 0.3) alanceFly();
   const left = VISITS.filter((v) => !state.seenVisits.has(v[0]));
   if (left.length && Math.random() < 0.7) { const v = left[(Math.random() * left.length) | 0]; state.seenVisits.add(v[0]); say(v); }
   else say(IDLE[(Math.random() * IDLE.length) | 0]);
@@ -455,9 +487,9 @@ setInterval(() => {
 function layout() {
   const W = innerWidth, H = innerHeight;
   const tall = H > W;
-  const per = 6 * 0.2;
+  const per = tall ? 2.9 : 3.45; // six painted spines, two candles (not on phones) and the gaps, in spine heights
   const short = !tall && H < 520;
-  const sh = Math.min(H * (tall ? 0.36 : short ? 0.56 : 0.44), (W * (tall ? 0.9 : short ? 0.5 : 0.62)) / per, 400);
+  const sh = Math.min(H * (tall ? 0.34 : short ? 0.56 : 0.46), (W * (tall ? 0.96 : short ? 0.58 : 0.74)) / per, 420);
   document.documentElement.style.setProperty('--spineH', `${Math.round(sh)}px`);
   document.body.classList.toggle('tall', tall);
   document.body.classList.toggle('short', !tall && H < 520);
@@ -498,6 +530,12 @@ $('#btnMusic').addEventListener('click', () => { A.unlock(); A.toggle('music'); 
 $('#btnVoice').addEventListener('click', () => { A.unlock(); A.toggle('voice'); hud(); });
 $('#ouldeon').addEventListener('click', () => { activity(); A.unlock(); say(IDLE[(Math.random() * IDLE.length) | 0]); });
 $('#stair').addEventListener('click', () => { activity(); A.unlock(); say('stair'); });
+// Alance, Ouldeon's bird, takes a short turn round the room when touched
+function alanceFly() {
+  const a = $('#alance'); if (a.classList.contains('flying')) return;
+  A.unlock(); A.sfx.slide(); a.classList.add('flying'); setTimeout(() => a.classList.remove('flying'), reduced ? 300 : 2600);
+}
+$('#alance').addEventListener('click', () => { activity(); alanceFly(); });
 $('#door').addEventListener('click', enter);
 cap.addEventListener('click', quiet);
 
@@ -518,4 +556,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 if (new URLSearchParams(location.search).has('still')) document.body.classList.add('still');
-if (new URLSearchParams(location.search).has('debug')) window.__lib = { state, openBook, closeBook, say, enter, tapKnot, gate };
+if (new URLSearchParams(location.search).has('debug')) window.__lib = { state, openBook, closeBook, say, enter, tapKnot, gate, showPage };

@@ -51,3 +51,18 @@ browser tab's session (until the tab closes), so coming back from a game doesn't
 Limits: this keeps casual visitors out, and nobody can read the knock from the page. It is not strong security:
 three knots of twelve allow only 1,728 knocks, so someone determined could try them all against the hash, and the
 games themselves stay public at their own addresses.
+
+## The art (v0.5.0)
+
+Eric's paintings from the art kit (`sheets/lib-01` to `lib-06`) are cut into `art/lib/`: the room and the door
+(the twelve knots are drawn over the painted door so they can be tapped), Ouldeon in his chair in four poses
+(reading, speaking, pointing while a book is open, amused), Alance (touch her and she flies), the six spines,
+the candles, the parchment pages, the four covers (each opens as its book arrives), the wax seal and the brass corners.
+
+## The Heroes of Wellon
+
+The green ledger lying at the end of the shelf opens Ouldeon's character sheets for the main cast: Ouldeon, Erwin,
+Gideon, Simonus, Eryss, Pike, The Fox and Alance. Each sheet has the character's calling, home, background, look,
+six abilities, life and signature skill (from Defend the Realm where they are playable), gear and nature, and plays
+their theme (`music/heroes/`, 60-second cuts from the art kit). Content is in `src/heroes.js`; the ability scores and
+the traits are Claude's drafts.
