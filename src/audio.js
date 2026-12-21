@@ -42,20 +42,54 @@ export function playBed(src, { once = false } = {}) {
 }
 export function stopBed(src, time = 2) { if (bed[src]) ramp(bed[src].g, 0, time); }
 
-export function playPreview(src) {
+export function playPreview(src, start = 0) {
   if (!ctx) return;
   for (const k in bed) ramp(bed[k].g, 0.12, 1.5);
+  holdJuke();
   if (preview && preview !== src) ramp(previews[preview].g, 0, 1);
   if (!previews[src]) previews[src] = track(src, true);
-  const t = previews[src]; t.el.currentTime = 0; t.el.play().catch(() => {}); ramp(t.g, PREVIEW / MUSIC, 1.5);
+  const t = previews[src]; t.el.currentTime = start; t.el.play().catch(() => {}); ramp(t.g, PREVIEW / MUSIC, 1.5);
   preview = src;
 }
 export function stopPreview() {
   if (!ctx || !preview) return;
   ramp(previews[preview].g, 0, 1.2); const p = previews[preview];
   setTimeout(() => p.el.pause(), 1400); preview = null;
+  if (juke.held) { juke.held = false; resumeJuke(); return; }
   for (const k in bed) if (bed[k].el.loop) ramp(bed[k].g, 1, 1.5);
 }
+
+// The jukebox: plays one track after another, in place of the room's music, until it is stopped.
+// A book's or hero's own music takes over while it plays, then the jukebox carries on.
+const juke = { el: null, g: null, list: [], i: -1, on: false, held: false, onchange: null };
+function jukeEl() {
+  if (juke.el) return juke.el;
+  const el = new Audio(); el.preload = 'auto'; el.crossOrigin = 'anonymous';
+  const node = ctx.createMediaElementSource(el); juke.g = ctx.createGain(); juke.g.gain.value = 0; node.connect(juke.g).connect(musicBus);
+  el.addEventListener('ended', () => jukePlay((juke.i + 1) % juke.list.length));
+  ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach((ev) => el.addEventListener(ev, () => juke.onchange && juke.onchange()));
+  juke.el = el; return el;
+}
+export function jukeSetup(list, onchange) { juke.list = list; juke.onchange = onchange; }
+export function jukePlay(i) {
+  if (!ctx || !juke.list.length) return;
+  const el = jukeEl();
+  if (i !== juke.i) { juke.i = i; el.src = juke.list[i]; el.currentTime = 0; }
+  juke.on = true; juke.held = false;
+  if (preview) { ramp(previews[preview].g, 0, 0.8); const p = previews[preview]; setTimeout(() => p.el.pause(), 900); preview = null; }
+  for (const k in bed) ramp(bed[k].g, 0, 1.2);
+  el.play().catch(() => {}); ramp(juke.g, 1, 1.2); juke.onchange && juke.onchange();
+}
+export function jukeStop() {
+  if (!ctx || !juke.el) return;
+  juke.on = false; juke.held = false; ramp(juke.g, 0, 1); const el = juke.el; setTimeout(() => { if (!juke.on) el.pause(); }, 1100);
+  if (!preview) for (const k in bed) if (bed[k].el.loop) ramp(bed[k].g, 1, 1.5);
+  juke.onchange && juke.onchange();
+}
+function holdJuke() { if (juke.on && juke.el) { juke.held = true; ramp(juke.g, 0, 1); const el = juke.el; setTimeout(() => { if (juke.held) el.pause(); }, 1100); } }
+function resumeJuke() { if (!juke.on || !juke.el) return; for (const k in bed) ramp(bed[k].g, 0, 1); juke.el.play().catch(() => {}); ramp(juke.g, 1, 1.5); }
+export function jukeSeek(f) { if (juke.el && juke.el.duration) juke.el.currentTime = f * juke.el.duration; }
+export const jukeState = () => ({ i: juke.i, on: juke.on, held: juke.held, t: juke.el ? juke.el.currentTime : 0, d: juke.el && isFinite(juke.el.duration) ? juke.el.duration : 0 });
 
 // Voice: plays voice/<key>.mp3 if it exists; resolves when done (or at once if there is no file).
 const voiceCache = {};

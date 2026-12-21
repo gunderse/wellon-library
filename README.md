@@ -64,7 +64,7 @@ the candles, the parchment pages, the four covers (each opens as its book arrive
 The green ledger lying at the end of the shelf opens Ouldeon's character sheets for the main cast: Ouldeon, Erwin,
 Gideon, Simonus, Eryss, Pike, The Fox and Alance. Each sheet has the character's calling, home, background, look,
 six abilities, life and signature skill (from Defend the Realm where they are playable), gear and nature, and plays
-their theme (`music/heroes/`, 60-second cuts from the art kit). Content is in `src/heroes.js`; the ability scores and
+their theme (whole tracks in `music/juke/`, shared with the jukebox). Content is in `src/heroes.js`; the ability scores and
 the traits are Claude's drafts.
 
 ## v0.5.1 (21 Dec)
@@ -122,3 +122,10 @@ the traits are Claude's drafts.
 - Touch Ouldeon's quill and inkwell at the end of the shelf for a visitor (V and `?visit` still work).
 - The door's words sit on Eric's carved oak plaque.
 - Alance's two lines are re-recorded as "Al-Ance".
+
+## v0.7.5 (21 Dec)
+
+- A jukebox: the Simonus medallion beside the music and sound buttons opens The Music of Wellon, all fourteen tracks from the art kit, whole and level-matched (`music/juke/`). A song plays on through the library, one after another, until stopped. A book's or hero's own music takes over while it plays, then the jukebox carries on.
+- Every hero's page I has a Speak with button. Each press plays the next of that hero's exchanges, shuffled. 27 new talk lines are in the kit script; until they're recorded they show as captions only.
+- Hero sheets play their whole theme. Pike's is now Pike's Half-Inch (the old cut of The Heist began almost silent). Alance has no theme yet.
+- On an upright phone the three medallions stand in a column beside the title.

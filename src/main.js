@@ -1,6 +1,6 @@
 // The Library in the Great Oak: Ouldeon's shelf of Wellon games.
 import { BOOKS } from './books.js';
-import { CAST, LINES, VISITS, IDLE } from './lines.js';
+import { CAST, LINES, VISITS, IDLE, TALK } from './lines.js';
 import { emblem } from './emblems.js';
 import * as A from './audio.js';
 import { RUNES } from './runes.js';
@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.4';
+export const VERSION = '0.7.5';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -333,7 +333,8 @@ function sheetPerson(h) {
     ${portraitFrame(h, 'big')}
     <div class="hs-name"><span class="ban"><b>${esc(h.name)}</b></span><i>${esc(h.title)}</i></div>
     <dl class="hs-facts">${h.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    <p class="hs-song">${h.theme ? `<span>\u266A</span> ${esc(h.theme[1])}` : '<span>\u266A</span> The fire in the hearth'}</p></div>`;
+    <div class="hs-foot"><p class="hs-song">${h.theme ? `<span>\u266A</span> ${esc(h.theme[1])}` : '<span>\u266A</span> The fire in the hearth'}</p>
+    ${TALK[h.id] ? `<button class="hs-talk" data-talk="${h.id}"><span>Speak with ${esc(h.name.split(' ')[0] === 'The' ? h.name : h.name.split(' ')[0])}</span></button>` : ''}</div></div>`;
 }
 function sheetTale(h) {
   return `<div class="hs hs-b">${runHead(h, 1)}
@@ -462,7 +463,7 @@ function showPage(p, animate = true, goingBack = false) {
 function heroSong(p) {
   const h = p >= 2 ? SHEETS[Math.floor((p - 2) / 4)] : null; const src = h && h.theme && h.theme[0] !== 'music/ouldeon.mp3' ? h.theme[0] : null;
   if (src === state.song) return; state.song = src;
-  if (src) A.playPreview(src); else A.stopPreview();
+  if (src) A.playPreview(src, h.theme[2] || 0); else A.stopPreview();
 }
 function openBook(id) {
   const b = id === 'heroes' ? HERO_BOOK : BOOKS.find((x) => x.id === id); if (!b || b.status !== 'published') return;
@@ -512,6 +513,7 @@ function openBook(id) {
     if (r.dataset.go === 'back') { if (state.trail.length) showPage(state.trail.pop(), true, true); } else showPage(+r.dataset.go); }));
   book.querySelector('.begin')?.addEventListener('click', (e) => { e.preventDefault(); begin(b); });
   book.querySelectorAll('.hxb').forEach((x) => x.addEventListener('click', () => { activity(); showPage(+x.dataset.go); }));
+  book.querySelectorAll('.hs-talk').forEach((x) => x.addEventListener('click', (e) => { e.stopPropagation(); activity(); A.unlock(); talkTo(x.dataset.talk); }));
   const ti = book.querySelector('.toindex'); if (ti) ti.addEventListener('click', () => { activity(); showPage(0); });
   book.querySelectorAll('.sh').forEach((el) => el.addEventListener('click', () => { activity(); viewShot(b, +el.dataset.shot); }));
   // Swipe to turn pages
@@ -595,6 +597,14 @@ function deck(name, size) {
 }
 const nextVisit = deck('visit', VISITS.length), nextIdle = deck('idle', IDLE.length);
 const idleLine = () => IDLE[nextIdle()];
+// A hero's page in the ledger has a button to talk with them: each press plays the next of their exchanges
+const talkDecks = {};
+function talkTo(id) {
+  const t = TALK[id]; if (!t) return;
+  const d = talkDecks[id] || (talkDecks[id] = deck(`talk-${id}`, t.length));
+  if (id === 'alance') alanceFly();
+  say(t[d()]);
+}
 // A visitor at once: touch Ouldeon's quill on the shelf, press V, or open the library with ?visit (or ?visit=fox, pike, erwin, gideon, eryss, simonus)
 function visitNow(who) {
   if (!state.inRoom || state.open) return;
@@ -651,6 +661,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if ((e.key === 'v' || e.key === 'V') && !state.open && !e.metaKey && !e.ctrlKey) { visitNow(); return; }
+  if (e.key === 'Escape' && !$('#juke').hidden) { closeJuke(); return; }
   if (e.key === 'Escape' && state.open) closeBook();
   if (state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const st = $('#book').classList.contains('single') ? 1 : 2; showPage(state.page + (e.key === 'ArrowRight' ? st : -st)); return; }
   if (!state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
@@ -664,6 +675,55 @@ function hud() {
   $('#btnMusic').setAttribute('aria-pressed', p.music); $('#btnVoice').setAttribute('aria-pressed', p.voice);
 }
 $('#btnMusic').addEventListener('click', () => { A.unlock(); A.toggle('music'); hud(); });
+
+// ---------------- The jukebox ----------------
+// Every piece of Wellon music in the art kit, played whole, one after another, until stopped
+const P = (id) => `art/portraits/${id}.webp`;
+const TRACKS = [
+  ['ouldeon-theme', 'Ouldeon Theme', 'Ouldeon', P('ouldeon'), 169], ['gideons-childhood', 'Gideon\u2019s Childhood', 'Gideon', P('gideon'), 156],
+  ['erwins-ember', 'Erwin\u2019s Ember', 'Erwin', P('erwin'), 139], ['timeless-resonance', 'Timeless Resonance', 'Simonus', P('simonus'), 176],
+  ['the-princess', 'The Princess', 'Eryss', P('eryss'), 204], ['pikes-half-inch', 'Pike\u2019s Half-Inch', 'Pike', P('pike'), 377],
+  ['the-fox', 'The Fox', 'The Fox', P('fox'), 129], ['still-burning-strong', 'Still Burning Strong', '', '', 175],
+  ['soaring-horns', 'Soaring Horns of Destiny', '', '', 112], ['a-lush-place', 'A Lush Place', '', '', 117],
+  ['its-only-a-game', 'It\u2019s Only a Game', '', '', 231], ['survival-not-victory', 'Survival Not Victory', '', '', 128],
+  ['battle-of-anchorhead', 'The Battle of Anchorhead', '', '', 170], ['the-heist', 'The Heist: This Means War', '', '', 141]
+];
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function buildJuke() {
+  const j = $('#juke');
+  j.innerHTML = `<div class="jk-panel" role="dialog" aria-modal="true" aria-label="The jukebox">
+    <button class="close jk-close" aria-label="Close the jukebox"><img src="art/ui/ui-close.webp" alt=""></button>
+    <header class="jk-head"><h2>The Music of Wellon</h2><p>Touch a song to play it. It plays on through the library until you stop it.</p></header>
+    <ol class="jk-list">${TRACKS.map(([, t, who, img, d], i) => `<li><button class="jk-row" data-i="${i}">
+      <span class="jk-th">${img ? `<img src="${img}" alt="">` : '<i>\u266A</i>'}</span><b>${esc(t)}</b><em>${who ? `${esc(who)}\u2019s theme` : '&nbsp;'}</em><span class="jk-d">${mmss(d)}</span></button></li>`).join('')}</ol>
+    <footer class="jk-now"><div class="jk-title"><b>Nothing playing</b><span>The room\u2019s own music plays</span></div>
+      <div class="jk-ctl"><button class="jk-prev" aria-label="Previous song">\u23EE</button><button class="jk-play" aria-label="Play">\u25B6</button><button class="jk-next" aria-label="Next song">\u23ED</button></div>
+      <div class="jk-bar" role="slider" aria-label="Position in the song" tabindex="0"><span class="jk-fill"></span></div><span class="jk-time">0:00 / 0:00</span></footer></div>`;
+  A.jukeSetup(TRACKS.map(([f]) => `music/juke/${f}.mp3`), jukeShow);
+  j.addEventListener('click', (e) => {
+    if (e.target === j || e.target.closest('.jk-close')) return closeJuke();
+    const row = e.target.closest('.jk-row'); if (row) { A.unlock(); A.jukePlay(+row.dataset.i); return; }
+    const st = A.jukeState();
+    if (e.target.closest('.jk-play')) { A.unlock(); st.on ? A.jukeStop() : A.jukePlay(st.i < 0 ? 0 : st.i); }
+    else if (e.target.closest('.jk-next')) { A.unlock(); A.jukePlay((st.i + 1) % TRACKS.length); }
+    else if (e.target.closest('.jk-prev')) { A.unlock(); A.jukePlay((st.i - 1 + TRACKS.length) % TRACKS.length); }
+    else if (e.target.closest('.jk-bar')) { const r = e.target.closest('.jk-bar').getBoundingClientRect(); A.jukeSeek(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))); }
+  });
+}
+function jukeShow() {
+  const st = A.jukeState(), j = $('#juke'); $('#btnJuke').classList.toggle('playing', st.on);
+  j.querySelectorAll('.jk-row').forEach((r, i) => r.classList.toggle('now', i === st.i && st.on));
+  const tr = TRACKS[st.i];
+  j.querySelector('.jk-title b').textContent = st.on && tr ? tr[1] : 'Nothing playing';
+  j.querySelector('.jk-title span').textContent = st.on && tr ? (st.held ? 'Waiting while a book\u2019s music plays' : tr[2] ? `${tr[2]}\u2019s theme` : 'Music of Wellon') : 'The room\u2019s own music plays';
+  j.querySelector('.jk-play').textContent = st.on ? '\u23F8' : '\u25B6'; j.querySelector('.jk-play').setAttribute('aria-label', st.on ? 'Stop' : 'Play');
+  const d = st.d || (tr ? tr[4] : 0);
+  j.querySelector('.jk-fill').style.width = `${d ? (st.t / d) * 100 : 0}%`;
+  j.querySelector('.jk-time').textContent = `${mmss(st.t)} / ${mmss(d)}`;
+}
+function openJuke() { activity(); A.unlock(); A.sfx.page(); $('#juke').hidden = false; jukeShow(); requestAnimationFrame(() => $('#juke').classList.add('in')); $('#juke .jk-close').focus(); }
+function closeJuke() { const j = $('#juke'); j.classList.remove('in'); setTimeout(() => { j.hidden = true; }, 250); $('#btnJuke').focus(); }
+$('#btnJuke').addEventListener('click', () => ($('#juke').hidden ? openJuke() : closeJuke()));
 $('#btnVoice').addEventListener('click', () => { A.unlock(); A.toggle('voice'); hud(); });
 $('#ouldeon').addEventListener('click', () => { activity(); A.unlock(); say(idleLine()); });
 $('#stair').addEventListener('click', () => { activity(); A.unlock(); say('stair'); });
@@ -687,7 +747,7 @@ addEventListener('pageshow', (e) => {
 });
 
 // ---------------- Start ----------------
-buildDoor(); buildShelf(); layout(); hud(); motes(); wakeDoor();
+buildDoor(); buildShelf(); buildJuke(); layout(); hud(); motes(); wakeDoor();
 $('#ver').textContent = `v${VERSION}`;
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.endsWith('claudeusercontent.com')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -802,3 +802,62 @@ body.tall .shelfwrap { bottom: calc(var(--capH) + 18px + var(--spineH) * 1.5); }
 body.tall .shelfwrap.row2 { left: calc(50% + 46px); bottom: calc(var(--capH) + 14px + var(--spineH) * .24); }
 body.tall .keeper { height: calc(var(--spineH) * .62); bottom: calc(var(--capH) + 6px + var(--spineH) * .08); left: max(1vw, env(safe-area-inset-left)); }
 body.tall .alance { bottom: calc(var(--capH) + 18px + var(--spineH) * 2.45); width: 62px; }
+
+/* ---------------- v0.7.5 ---------------- */
+/* a hero's page: their song on the left, a button to talk with them on the right */
+.hs-foot { margin: auto 0 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2); }
+.hs-foot .hs-song { margin: 0; }
+.hs-talk { flex: none; padding: calc(var(--u) * 1.5) calc(var(--u) * 4.4); border: 0; cursor: pointer;
+  background: url(art/ui/ui-btn-gold.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px rgba(60,30,0,.45));
+  font: 400 calc(var(--u) * 3) 'Fell', var(--serif); color: #3a2208; letter-spacing: .03em; font-variant: small-caps; white-space: nowrap;
+  transition: transform .2s, filter .2s; }
+.hs-talk:hover, .hs-talk:focus-visible { transform: translateY(-1px); filter: drop-shadow(0 0 8px rgba(255,200,90,.7)) drop-shadow(0 2px 3px rgba(60,30,0,.45)); outline: none; }
+.hs-talk:active { transform: translateY(1px); }
+
+/* the jukebox button: Simonus in a gold ring, glowing while a song plays */
+.md.juke .mp { position: absolute; inset: 0; display: block; }
+.md.juke.playing { animation: jkglow 2.4s ease-in-out infinite; }
+@keyframes jkglow { 50% { filter: drop-shadow(0 0 10px rgba(255,200,90,.85)); } }
+/* the jukebox: a fixed parchment panel that never changes size while songs change */
+.juke-layer { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(8,4,2,.55); opacity: 0; transition: opacity .25s; }
+.juke-layer.in { opacity: 1; }
+.jk-panel { position: relative; width: min(780px, 94vw); height: min(600px, 88vh); display: grid; grid-template-rows: auto 1fr auto; gap: 1.2vh;
+  padding: clamp(16px, 3vh, 28px) clamp(16px, 3vw, 34px); border-radius: 6px; color: #3a2412;
+  background: url(art/lib/page-r.webp) center / cover, #efe2c0; box-shadow: 0 0 0 3px #6a4a1c, 0 0 0 6px #c9a24e, 0 24px 60px rgba(0,0,0,.7); }
+.jk-head { text-align: center; }
+.jk-head h2 { margin: 0; font: 400 clamp(22px, 3.4vmin, 32px) 'Fell', var(--serif); color: #6a1a0e; font-variant: small-caps; letter-spacing: .04em; }
+.jk-head p { margin: .3em 0 0; font: italic 400 clamp(13px, 1.8vmin, 16px) var(--serif); color: #6b5436; }
+.jk-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; column-gap: 2.4%; min-height: 0; }
+.jk-row { width: 100%; height: 100%; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-content: center; column-gap: .7em;
+  padding: 0 .5em; border: 0; border-bottom: 1px dashed rgba(106,74,28,.35); background: none; text-align: left; cursor: pointer; color: inherit; }
+.jk-row:hover, .jk-row:focus-visible { background: rgba(201,162,78,.18); outline: none; }
+.jk-row.now { background: rgba(138,42,26,.12); }
+.jk-row.now b { color: #8a2a1a; }
+.jk-th { grid-row: 1 / 3; width: clamp(28px, 4.2vmin, 38px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  box-shadow: 0 0 0 2px #c9a24e, 0 1px 3px rgba(0,0,0,.4); background: radial-gradient(circle, #f3e6c8, #d9c49a); }
+.jk-th img { width: 100%; height: 100%; object-fit: cover; }
+.jk-th i { font-style: normal; color: #8a2a1a; font-size: 1.1em; }
+.jk-row b { font: 400 clamp(14px, 2vmin, 18px)/1.15 'Fell', var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jk-row em { grid-column: 2; font: italic 400 clamp(11px, 1.5vmin, 13px)/1.1 var(--serif); color: #7a6446; }
+.jk-d { grid-row: 1 / 3; grid-column: 3; font: 400 clamp(12px, 1.6vmin, 14px) var(--serif); color: #7a6446; font-variant-numeric: tabular-nums; }
+.jk-now { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: .5em 1em; align-items: center;
+  padding-top: 1.2vh; border-top: 2px solid rgba(106,74,28,.45); }
+.jk-title { min-width: 0; height: 2.6em; display: flex; flex-direction: column; justify-content: center; }
+.jk-title b { font: 400 clamp(16px, 2.4vmin, 22px)/1.1 'Fell', var(--serif); color: #6a1a0e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jk-title span { font: italic 400 clamp(12px, 1.6vmin, 14px) var(--serif); color: #7a6446; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jk-ctl { display: flex; gap: .5em; }
+.jk-ctl button { width: clamp(38px, 5.4vmin, 48px); aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer; font-size: clamp(14px, 2vmin, 18px); color: #3a2208;
+  background: radial-gradient(circle at 35% 30%, #fbe39a, #d9a842 55%, #8a6420); box-shadow: inset 0 0 0 2px rgba(90,60,20,.6), 0 2px 4px rgba(0,0,0,.45); }
+.jk-ctl .jk-play { width: clamp(46px, 6.4vmin, 58px); font-size: clamp(16px, 2.4vmin, 22px); }
+.jk-ctl button:hover, .jk-ctl button:focus-visible { filter: brightness(1.12); outline: none; }
+.jk-bar { position: relative; height: 8px; border-radius: 4px; background: rgba(106,74,28,.25); cursor: pointer; box-shadow: inset 0 1px 2px rgba(0,0,0,.3); }
+.jk-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; background: linear-gradient(90deg, #8a2a1a, #c9a24e); }
+.jk-time { font: 400 clamp(12px, 1.6vmin, 14px) var(--serif); color: #7a6446; font-variant-numeric: tabular-nums; text-align: right; }
+.jk-close { left: -16px; top: -16px; }
+body.tall .jk-list { grid-template-columns: 1fr; }
+body.tall .jk-row em { display: none; }
+body.tall .jk-head p { display: none; }
+/* on an upright phone the three medallions stand in a column beside the title; with a book open, only music and sound stay, in a row */
+body.tall .hud { flex-direction: column; }
+body.tall:has(#bookLayer:not([hidden])) .hud { flex-direction: row; }
+body.tall:has(#bookLayer:not([hidden])) .md.juke { display: none; }

@@ -71,7 +71,35 @@ export const LINES = {
   'visit-eryss-2': [O, 'The stars have not complained.'],
   'visit-simonus-1': ['simonus', 'Shall I play something?'],
   'visit-simonus-2': [O, 'Something short.'],
-  'visit-simonus-3': ['simonus', 'They\u2019re all short. I just forget where they end.']
+  'visit-simonus-3': ['simonus', 'They\u2019re all short. I just forget where they end.'],
+  // Spoken when you ask a hero to talk from their page in the ledger (Claude's drafts, 21 Dec 2026)
+  'talk-gideon-1': ['gideon', 'The forest is quieter than it used to be. I don\u2019t trust quiet.'],
+  'talk-gideon-2': [O, 'You never did.'],
+  'talk-gideon-3': ['gideon', 'If anyone asks, I was never here.'],
+  'talk-gideon-4': [O, 'Then I will write that down.'],
+  'talk-erwin-1': ['erwin', 'The forge is lit. It always is.'],
+  'talk-erwin-2': [O, 'Even while you sleep?'],
+  'talk-erwin-3': ['erwin', 'Someone keeps it. That\u2019s the job.'],
+  'talk-erwin-4': ['erwin', 'Anything need mending? Hinges, hooks, the odd blade.'],
+  'talk-erwin-5': [O, 'Only my patience.'],
+  'talk-eryss-1': ['eryss', 'Greyveil is quiet tonight. I left a candle in every window anyway.'],
+  'talk-eryss-2': [O, 'Wise.'],
+  'talk-eryss-3': ['eryss', 'Eleven wardens before me, and every one of them kept a ledger like yours.'],
+  'talk-eryss-4': [O, 'Theirs had worse handwriting.'],
+  'talk-pike-1': ['pike', 'Galley sends regards from the Wren.'],
+  'talk-pike-2': [O, 'Galley still owes me a book.'],
+  'talk-pike-3': ['pike', 'This signature in your ledger? Bit shaky. I could tidy it up.'],
+  'talk-pike-4': [O, 'Leave my signature alone, Pike.'],
+  'talk-fox-1': ['fox', 'I was never here, of course. I was at a very dull dinner.'],
+  'talk-fox-2': [O, 'Of course you were.'],
+  'talk-fox-3': ['fox', 'Your door has a very good lock. I only checked.'],
+  'talk-fox-4': [O, 'I know. The oak told me.'],
+  'talk-simonus-1': ['simonus', 'Olen says I should write my songs down before I lose them.'],
+  'talk-simonus-2': [O, 'Olen is right.'],
+  'talk-simonus-3': ['simonus', 'Have we met? You have a face I almost know.'],
+  'talk-simonus-4': [O, 'Many faces feel that way to you, Simonus.'],
+  'talk-alance-1': [O, 'He says the third shelf is his, and you are standing in his light.'],
+  'talk-alance-2': [O, 'He wants to know if you brought seeds. He always wants to know that.']
 };
 
 export const VISITS = [
@@ -84,3 +112,15 @@ export const VISITS = [
 ];
 
 export const IDLE = ['idle-1', 'idle-2', 'idle-3', 'idle-4'];
+
+// Talking to a hero from their page in the ledger: each press plays the next of their exchanges, shuffled
+export const TALK = {
+  gideon: [['visit-gideon-1', 'visit-gideon-2'], ['talk-gideon-1', 'talk-gideon-2'], ['talk-gideon-3', 'talk-gideon-4']],
+  ouldeon: [['idle-1'], ['idle-2'], ['idle-3'], ['idle-4']],
+  alance: [['alance'], ['talk-alance-1'], ['talk-alance-2']],
+  erwin: [['visit-erwin-1', 'visit-erwin-2'], ['talk-erwin-1', 'talk-erwin-2', 'talk-erwin-3'], ['talk-erwin-4', 'talk-erwin-5']],
+  simonus: [['visit-simonus-1', 'visit-simonus-2', 'visit-simonus-3'], ['talk-simonus-1', 'talk-simonus-2'], ['talk-simonus-3', 'talk-simonus-4']],
+  eryss: [['visit-eryss-1', 'visit-eryss-2'], ['talk-eryss-1', 'talk-eryss-2'], ['talk-eryss-3', 'talk-eryss-4']],
+  pike: [['visit-pike-1', 'visit-pike-2'], ['talk-pike-1', 'talk-pike-2'], ['talk-pike-3', 'talk-pike-4']],
+  fox: [['visit-fox-1', 'visit-fox-2', 'visit-fox-3'], ['talk-fox-1', 'talk-fox-2'], ['talk-fox-3', 'talk-fox-4']]
+};
