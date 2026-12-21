@@ -43,7 +43,7 @@ export const LINES = {
   'book-close': [O, 'Back on the shelf, then. Books are patient. People are not.'],
   'return-from-game': [O, 'You came back. Most do. Eventually.'],
   'stair': [O, 'Up there? No. Not yet.'],
-  'alance': [O, 'She says you have crumbs on your sleeve. I am translating loosely.'],
+  'alance': [O, 'He says you have crumbs on your sleeve. I am translating loosely.'],
   'install': [O, 'If you mean to stay, keep the library in your pocket. I will not tell anyone.'],
   'offline': [O, 'The roads are dark tonight. The books you have already opened will still read.'],
 
@@ -66,7 +66,7 @@ export const LINES = {
   'visit-erwin-1': ['erwin', 'Brought you a new hinge for the stair. It squeaked.'],
   'visit-erwin-2': [O, 'It squeaks because I want it to.'],
   'visit-gideon-1': ['gideon', 'Any word from Alance?'],
-  'visit-gideon-2': [O, 'She is on the top shelf, glaring at you. That is the word.'],
+  'visit-gideon-2': [O, 'He is on the top shelf, glaring at you. That is the word.'],
   'visit-eryss-1': ['eryss', 'Your star charts are out of date, Ouldeon.'],
   'visit-eryss-2': [O, 'The stars have not complained.'],
   'visit-simonus-1': ['simonus', 'Shall I play something?'],

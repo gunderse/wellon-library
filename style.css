@@ -489,19 +489,40 @@ body.tall .alance { bottom: calc(var(--capH) + 130px + var(--spineH) * .95); wid
 .page.right { background: url(art/lib/page-r.webp) center / 100% 100% no-repeat; }
 .book.single .page.right, .book.single .page.left { background: url(art/lib/page-r.webp) center / 100% 100% no-repeat; }
 /* the cover opens as the book arrives */
-.coverflip { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; z-index: 7; transform-origin: 0 50%; backface-visibility: hidden; pointer-events: none;
-  animation: coverOpen 1s cubic-bezier(.5,0,.3,1) .45s forwards; }
-.coverflip img { width: 100%; height: 100%; object-fit: fill; display: block; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.coverflip { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; z-index: 7; transform-origin: 0 50%; pointer-events: none;
+  animation: coverOpen 1.3s linear .7s both, coverGone .45s ease-out 2.05s forwards; }
+.coverflip .cf-front, .coverflip .cf-back { position: absolute; inset: 0; border-radius: 6px; }
+.coverflip .cf-front { box-shadow: 0 10px 30px rgba(0,0,0,.6); animation: coverFront .65s steps(1, end) .7s forwards; }
+/* the inside of the cover: leather turned over a pasted endpaper, shown once the cover passes upright */
+.coverflip .cf-back { transform: scaleX(-1); background: var(--dark); visibility: hidden; animation: coverBack .65s steps(1, end) .7s forwards;
+  box-shadow: inset 0 0 0 calc(var(--pad) * .78) color-mix(in srgb, var(--tool) 45%, var(--dark)), 0 10px 30px rgba(0,0,0,.5); }
+.coverflip .cf-back::before { content: ''; position: absolute; inset: calc(var(--pad) * .9); border-radius: 3px;
+  background: url(art/lib/page-l.webp) center / 100% 100% no-repeat; box-shadow: inset -12px 0 24px rgba(60,35,10,.35); }
+@keyframes coverFront { to { visibility: hidden; } }
+@keyframes coverBack { to { visibility: visible; } }
+.coverflip img { width: 100%; height: 100%; object-fit: fill; display: block; border-radius: 6px; }
 .coverflip b { position: absolute; left: 18%; right: 18%; top: 12.5%; height: 11%; display: grid; place-items: center; text-align: center;
   font: 400 calc(var(--bh) * .034)/1.05 'Fell', var(--serif); color: #f6dc8c; text-shadow: 0 1px 0 #000, 0 0 8px rgba(0,0,0,.6); }
 .book.single .coverflip { left: 0; width: 100%; }
-@keyframes coverOpen { 0% { transform: perspective(2000px) rotateY(0); opacity: 1; } 99% { opacity: 1; } 100% { transform: perspective(2000px) rotateY(-179deg); opacity: 0; } }
+@keyframes coverOpen {
+  0% { transform: perspective(2200px) translateZ(2px) rotateY(0); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
+  50% { transform: perspective(2200px) translateZ(2px) rotateY(-90deg); animation-timing-function: cubic-bezier(0, .4, .45, 1); }
+  100% { transform: perspective(2200px) translateZ(2px) rotateY(-180deg); } }
+@keyframes coverGone { to { opacity: 0; } }
+/* a book with a painted cover arrives closed: only its right half shows until the cover swings over */
+.book.closed { clip-path: inset(-40% -12% -40% 50%); animation: bookUnclip 1.3s linear .7s forwards; }
+@keyframes bookUnclip { 0%, 50% { clip-path: inset(-40% -12% -40% 50%); } 55% { clip-path: inset(-40% -12% -40% 23%); } 60% { clip-path: inset(-40% -12% -40% 13%); }
+  65% { clip-path: inset(-40% -12% -40% 7%); } 70% { clip-path: inset(-40% -12% -40% 3.5%); } 80% { clip-path: inset(-40% -12% -40% 0%); } 100% { clip-path: inset(-40% -12% -40% -12%); } }
+.book.single.closed { clip-path: none; animation: none; }
+.book.single .coverflip { animation: coverOpen 1.3s linear .7s both, coverGone .5s ease-out 1.3s forwards; }
 body.still .coverflip, .reduced .coverflip { display: none; }
 @media (prefers-reduced-motion: reduce) { .coverflip { display: none; } }
 /* the Begin seal and the book corners: painted wax and brass */
 .begin { background: url(art/lib/wax.webp) center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 5px 8px rgba(40,0,0,.55)); }
 .begin::before, .begin::after { display: none; }
 .book::before, .book::after { background: url(art/lib/corner.webp) center / contain no-repeat; clip-path: none; width: calc(var(--pad) * 3); }
+.book::before { transform: scaleX(-1); }
+.book::after { transform: scaleY(-1); }
 
 .spine::before { display: none; }
 body.tall .keeper { height: 112px; bottom: calc(var(--capH) + 10px); }
@@ -650,3 +671,5 @@ body.short .book.heroes .page.right .pc { bottom: 7cqh; }
 .tome::before { content: ''; position: absolute; left: 10%; right: -6%; bottom: 100%; height: 34%; border-radius: 3px; transform: rotate(-4deg); transform-origin: 0 100%;
   background: linear-gradient(180deg, #7a2a1a, #4a140c); box-shadow: inset 0 0 0 2px rgba(233,196,106,.4); }
 .coverflip b { top: 21%; height: 13%; font-size: calc(var(--bh) * .04); }
+/* the Heroes ledger's Back ribbon: returns to the page you came from */
+.rib.back:disabled { filter: brightness(.55) saturate(.6); cursor: default; }

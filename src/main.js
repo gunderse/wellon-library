@@ -7,11 +7,11 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
-const state = { inRoom: false, open: null, page: 0, lastActivity: Date.now(), seenVisits: new Set(), opens: {} };
+const state = { inRoom: false, open: null, page: 0, trail: [], lastActivity: Date.now(), seenVisits: new Set(), opens: {} };
 
 // ---------------- Captions and speech ----------------
 let speechToken = 0;
@@ -314,14 +314,14 @@ function pagesFor(b) {
 const COVER = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads' };
 function bookMarkup(b) {
   const pages = pagesFor(b);
-  const cover = COVER[b.id] ? `<div class="coverflip" aria-hidden="true"><img src="art/lib/cover-${COVER[b.id]}.webp" alt=""><b>${esc(b.title)}</b></div>` : '';
-  return `${cover}
-  <button class="close" aria-label="Close the book"><img src="art/ui/ui-close.webp" alt=""></button>
-  <nav class="ribbons" aria-label="Chapters">${(b.kind === 'heroes' ? [['Index', 0]] : TABS).map(([t, p], i) => `<button class="rib r${i}" data-go="${p}"><span>${t}</span></button>`).join('')}</nav>
+  const cover = COVER[b.id] ? `<div class="coverflip" aria-hidden="true"><div class="cf-front"><img src="art/lib/cover-${COVER[b.id]}.webp" alt=""><b>${esc(b.title)}</b></div><div class="cf-back"></div></div>` : '';
+  return `<button class="close" aria-label="Close the book"><img src="art/ui/ui-close.webp" alt=""></button>
+  <nav class="ribbons" aria-label="Chapters">${(b.kind === 'heroes' ? [['Back', 'back'], ['Index', 0]] : TABS).map(([t, p], i) => `<button class="rib r${p === 'back' ? 3 : b.kind === 'heroes' ? 0 : i}${p === 'back' ? ' back' : ''}" data-go="${p}"${p === 'back' ? ' aria-label="Back to the page before"' : ''}><span>${t}</span></button>`).join('')}</nav>
   <div class="pages">
     ${pages.map((html, i) => `<section class="page p${i} ${i % 2 ? 'right' : 'left'}" data-p="${i}"><div class="pc">${html}</div><span class="folio">${i + 1}</span></section>`).join('')}
     <div class="leaf" aria-hidden="true"></div>
   </div>
+  ${cover}
   <div class="foot">
     <button class="turn prev" aria-label="Previous page"><span>\u2039</span></button>
     ${b.url ? `<a class="begin" href="${b.url}"><span>Begin</span></a>` : ''}
@@ -344,18 +344,20 @@ function sizeBook() {
   if (was !== !spread) showPage(state.page, false);
 }
 let pageCount = 8;
-function showPage(p, animate = true) {
+function showPage(p, animate = true, goingBack = false) {
   const book = $('#book'); if (!book) return;
   const single = book.classList.contains('single');
   if (!single) p -= p % 2;
   p = Math.max(0, Math.min(pageCount - (single ? 1 : 2), p));
   const old = state.page; state.page = p;
+  if (!goingBack && old !== p) { state.trail.push(old); if (state.trail.length > 30) state.trail.shift(); }
   const apply = () => {
     book.dataset.page = p;
     book.querySelectorAll('.page').forEach((el) => {
       const i = +el.dataset.p; el.classList.toggle('on', single ? i === p : i === p || i === p + 1);
     });
     book.querySelectorAll('.rib').forEach((r) => r.classList.toggle('on', single ? +r.dataset.go === p - (p % 2) : +r.dataset.go === p));
+    const bk = book.querySelector('.rib.back'); if (bk) bk.disabled = !state.trail.length;
     book.querySelector('.prev').disabled = p === 0;
     book.querySelector('.next').disabled = p >= pageCount - (single ? 1 : 2);
     if (book.classList.contains('heroes')) heroSong(p);
@@ -374,7 +376,7 @@ function heroSong(p) {
 function openBook(id) {
   const b = id === 'heroes' ? HERO_BOOK : BOOKS.find((x) => x.id === id); if (!b || b.status !== 'published') return;
   activity(); A.unlock();
-  state.open = b; state.page = 0; pose('point');
+  state.open = b; state.page = 0; state.trail = []; pose('point');
   const spine = id === 'heroes' ? $('.tome') : $(`.spine[data-id="${id}"]`); spine && spine.classList.add('out');
   const layer = $('#bookLayer'); layer.hidden = false;
   layer.innerHTML = `<div id="book" class="book ${b.kind || ''}" role="dialog" aria-modal="true" aria-label="${esc(b.title)}">${bookMarkup(b)}</div>`;
@@ -383,6 +385,16 @@ function openBook(id) {
   const L = b.leather;
   for (const [k, v] of Object.entries({ base: L.base, dark: L.dark, tool: L.tool, band: L.band })) book.style.setProperty(`--${k}`, v);
   sizeBook(); showPage(0, false);
+  // A book with a painted cover arrives closed, then its cover swings open
+  const still = reduced || document.body.classList.contains('still');
+  const flip = book.querySelector('.coverflip');
+  if (flip && !still) {
+    book.classList.add('closed');
+    const done = () => { book.classList.remove('closed'); flip.remove(); };
+    flip.addEventListener('animationend', (e) => { if (e.animationName === 'coverGone') done(); });
+    setTimeout(() => { if (flip.isConnected && !flip.getAnimations().length) done(); }, 4000);
+  }
+  else if (flip) flip.remove();
   // Fly out of the shelf: start at the spine and grow into place
   if (spine && !reduced) {
     const s = spine.getBoundingClientRect(); const r = book.getBoundingClientRect();
@@ -390,7 +402,7 @@ function openBook(id) {
     book.style.setProperty('--from', `translate(${dx}px, ${dy}px) scale(${Math.max(0.08, s.height / r.height * 0.9)}) rotateY(70deg)`);
   }
   requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
-  A.sfx.slide(); setTimeout(() => A.sfx.thud(), reduced ? 0 : 520); setTimeout(() => A.sfx.page(), reduced ? 0 : 780);
+  A.sfx.slide(); setTimeout(() => A.sfx.thud(), reduced ? 0 : 520); setTimeout(() => A.sfx.page(), reduced ? 0 : (flip ? 1300 : 780));
   state.song = null;
   if (b.preview) A.playPreview(b.preview);
   const n = (state.opens[id] = (state.opens[id] || 0) + 1);
@@ -405,7 +417,8 @@ function openBook(id) {
   });
   book.querySelector('.prev').addEventListener('click', () => { activity(); showPage(state.page - (book.classList.contains('single') ? 1 : 2)); });
   book.querySelector('.next').addEventListener('click', () => { activity(); showPage(state.page + (book.classList.contains('single') ? 1 : 2)); });
-  book.querySelectorAll('.rib').forEach((r) => r.addEventListener('click', () => { activity(); showPage(+r.dataset.go); }));
+  book.querySelectorAll('.rib').forEach((r) => r.addEventListener('click', () => { activity();
+    if (r.dataset.go === 'back') { if (state.trail.length) showPage(state.trail.pop(), true, true); } else showPage(+r.dataset.go); }));
   book.querySelector('.begin')?.addEventListener('click', (e) => { e.preventDefault(); begin(b); });
   book.querySelectorAll('.hxb').forEach((x) => x.addEventListener('click', () => { activity(); showPage(+x.dataset.go); }));
   book.querySelectorAll('.sh').forEach((el) => el.addEventListener('click', () => { activity(); viewShot(b, +el.dataset.shot); }));

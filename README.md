@@ -56,7 +56,7 @@ games themselves stay public at their own addresses.
 
 Eric's paintings from the art kit (`sheets/lib-01` to `lib-06`) are cut into `art/lib/`: the room and the door
 (the twelve knots are drawn over the painted door so they can be tapped), Ouldeon in his chair in four poses
-(reading, speaking, pointing while a book is open, amused), Alance (touch her and she flies), the six spines,
+(reading, speaking, pointing while a book is open, amused), Alance (touch him and he flies), the six spines,
 the candles, the parchment pages, the four covers (each opens as its book arrives), the wax seal and the brass corners.
 
 ## The Heroes of Wellon
@@ -66,3 +66,12 @@ Gideon, Simonus, Eryss, Pike, The Fox and Alance. Each sheet has the character's
 six abilities, life and signature skill (from Defend the Realm where they are playable), gear and nature, and plays
 their theme (`music/heroes/`, 60-second cuts from the art kit). Content is in `src/heroes.js`; the ability scores and
 the traits are Claude's drafts.
+
+## v0.5.1 (21 Dec)
+
+- Simonus's scribe is Olenchial (Olen for short). Alance is "he" everywhere.
+- Heroes in the ledger run Gideon, Ouldeon, Alance, Erwin, then Simonus, Eryss, Pike and The Fox.
+- The ledger has a Back ribbon that returns to the page you came from, beside Index.
+- Alance's medallion uses a portrait cut around his head (art/lib/alance-portrait.webp).
+- The brass corners now point the right way at the top left and bottom right.
+- A book with a painted cover arrives closed; the cover swings all the way open, shows its endpaper, then gives way to the first page.

@@ -12,6 +12,20 @@ export const HERO_BOOK = {
 };
 export const SHEETS = [
   {
+    id: 'gideon', name: 'Gideon Castell', title: 'The Last Forestman', portrait: P('gideon'), theme: ['music/heroes/gideon.mp3', 'Gideon\u2019s Childhood'],
+    facts: [['Calling', 'Forestman, archer'], ['Home', 'The forestmen\u2019s village, burned'], ['Height', 'Just under six feet'], ['Sworn to', 'The forestmen\u2019s last quest']],
+    quote: 'The forestmen are gone, Reeve. All but one.',
+    tale: [
+      'Dreid\u2019s army burned the forestmen\u2019s village. Gideon survived by swimming downriver, buried everyone, and swore over their graves to finish their last quest.',
+      'Alance saved him from a falling boulder at Alancia Peak. Dreid broke him once, and Erwin talked him back. "I was not enough. I came anyhow."'
+    ],
+    scores: { might: 13, agility: 16, endurance: 13, lore: 10, wits: 14, presence: 12 }, life: 120,
+    skill: ['Out of the trees', 'A rain of arrows on every foe in his reach; they walk 40% slower for 5 seconds'],
+    gear: ['An oaken longbow across his back', 'A belt of reptile scales', 'A green jerkin with faded gold thread, patched with black', 'A long, travel-stained black wool cape'],
+    looks: 'A kind, tired face, tousled dark-brown hair, light stubble, hazel-grey eyes.',
+    traits: [['Ideal', 'Finish what the forestmen started'], ['Bond', 'The graves he dug'], ['Flaw', 'Believes he was not enough']]
+  },
+  {
     id: 'ouldeon', name: 'Ouldeon', title: 'Keeper of the Great Oak', portrait: P('ouldeon'), theme: ['music/ouldeon.mp3', 'Ouldeon Theme'],
     facts: [['Calling', 'Wizard, teller of tales'], ['Home', 'Inside the Great Oak'], ['Height', 'Under four feet'], ['Age', 'Nobody has managed to learn']],
     quote: 'Good evening. I would tell you what this story is about, but I do not trust you with it yet.',
@@ -23,6 +37,19 @@ export const SHEETS = [
     skill: ['Old magic', 'Light, walls of flame, making things vanish, speech that compels ("You will tell no one"), and a white sun that frees the bewitched'],
     gear: ['A gnarled, twisted oak staff taller than himself', 'A faded light-blue robe, patched twice, belted with rope', 'Leather sandals', 'A very large book, always open'],
     traits: [['Ideal', 'Never tell anyone what a story is about'], ['Bond', 'The Great Oak, and Alance'], ['Flaw', 'Grumpy before supper, cryptic after it']]
+  },
+  {
+    id: 'alance', name: 'Alance', title: 'The maroon bird', portrait: 'art/lib/alance-portrait.webp', theme: null,
+    facts: [['Calling', 'Ouldeon\u2019s companion'], ['Home', 'A cliff nest near Alancia Peak'], ['Size', 'A raven, or a horse'], ['Kind', 'Perhaps the only one']],
+    quote: 'A rapid chirp. Ouldeon says it was rude.',
+    tale: [
+      'Alance is ancient, and may be the only one of his kind. He speaks with Ouldeon in a language no one else knows.',
+      'He can grow from the size of a raven to the size of a horse, but at full size he cannot speak: grief costs him his language. He saved Gideon from a falling boulder at the peak that bears his name.'
+    ],
+    scores: { might: 14, agility: 17, endurance: 15, lore: 16, wits: 15, presence: 13 }, life: null,
+    skill: ['Raven or horse', 'Changing size speeds his healing, and a rapid chirp opens the rock to his treasure cave'],
+    gear: ['Deep maroon feathers with a faint sheen', 'A hidden treasure cave', 'One feather missing, said to be in a certain hat'],
+    traits: [['Ideal', 'Say nothing that matters to anyone but Ouldeon'], ['Bond', 'Ouldeon'], ['Flaw', 'Grief, at full size']]
   },
   {
     id: 'erwin', name: 'Erwin Teluron', title: 'The blacksmith of Dove\u2019s Landing', portrait: P('erwin'), theme: ['music/heroes/erwin.mp3', 'Erwin\u2019s Ember'],
@@ -39,22 +66,8 @@ export const SHEETS = [
     traits: [['Ideal', 'Steel should outlast the hand that made it'], ['Bond', 'The ember his mother gave him'], ['Flaw', 'Tells people to keep walking when they need to sit down']]
   },
   {
-    id: 'gideon', name: 'Gideon Castell', title: 'The Last Forestman', portrait: P('gideon'), theme: ['music/heroes/gideon.mp3', 'Gideon\u2019s Childhood'],
-    facts: [['Calling', 'Forestman, archer'], ['Home', 'The forestmen\u2019s village, burned'], ['Height', 'Just under six feet'], ['Sworn to', 'The forestmen\u2019s last quest']],
-    quote: 'The forestmen are gone, Reeve. All but one.',
-    tale: [
-      'Dreid\u2019s army burned the forestmen\u2019s village. Gideon survived by swimming downriver, buried everyone, and swore over their graves to finish their last quest.',
-      'Alance saved him from a falling boulder at Alancia Peak. Dreid broke him once, and Erwin talked him back. "I was not enough. I came anyhow."'
-    ],
-    scores: { might: 13, agility: 16, endurance: 13, lore: 10, wits: 14, presence: 12 }, life: 120,
-    skill: ['Out of the trees', 'A rain of arrows on every foe in his reach; they walk 40% slower for 5 seconds'],
-    gear: ['An oaken longbow across his back', 'A belt of reptile scales', 'A green jerkin with faded gold thread, patched with black', 'A long, travel-stained black wool cape'],
-    looks: 'A kind, tired face, tousled dark-brown hair, light stubble, hazel-grey eyes.',
-    traits: [['Ideal', 'Finish what the forestmen started'], ['Bond', 'The graves he dug'], ['Flaw', 'Believes he was not enough']]
-  },
-  {
     id: 'simonus', name: 'Simonus', title: 'The bard', portrait: P('simonus'), theme: ['music/heroes/simonus.mp3', 'Timeless Resonance'],
-    facts: [['Calling', 'Bard'], ['Home', 'None he remembers'], ['Travels with', 'Elara, a scribe'], ['Found', 'In a field, four years ago']],
+    facts: [['Calling', 'Bard'], ['Home', 'None he remembers'], ['Travels with', 'Olenchial (Olen), a scribe'], ['Found', 'In a field, four years ago']],
     quote: 'When I play, people remember who they were. Lovely, isn\u2019t it? Play on, I say.',
     tale: [
       'Simonus woke in a field four years ago with a lute and nothing else. He has never once wondered why. Ouldeon has.',
@@ -64,7 +77,7 @@ export const SHEETS = [
     skill: ['The ballad of the Reach', 'Every foe in reach stops to listen for a breath, and for 8 seconds towers near the bard hit 60% harder'],
     gear: ['A pale teardrop lute with a carved rosette, SIMON gouged into its back', 'A plum-purple linen tunic', 'A patchwork grey-brown wool cloak with a brass clasp', 'Brown knee boots'],
     looks: 'Short, roughly cut black hair, brown eyes, no facial hair, a calm half-smile.',
-    traits: [['Ideal', 'Every road deserves a song'], ['Bond', 'His lute, and Elara'], ['Flaw', 'Never asks where he came from']]
+    traits: [['Ideal', 'Every road deserves a song'], ['Bond', 'His lute, and Olen'], ['Flaw', 'Never asks where he came from']]
   },
   {
     id: 'eryss', name: 'Eryss', title: 'Warden of Greyveil', portrait: P('eryss'), theme: ['music/heroes/eryss.mp3', 'The Princess'],
@@ -107,18 +120,5 @@ export const SHEETS = [
     gear: ['Two knives', 'A dark leather fox mask, its left ear torn', 'A black leather jerkin and soft boots', 'A coil of rope and a satchel'],
     looks: 'Lean, swept-back auburn hair, olive-hazel eyes, light stubble, a half-smile.',
     traits: [['Ideal', 'Take only what will not be missed'], ['Bond', 'The mask, and the Keepers'], ['Flaw', 'Cannot leave a locked door alone']]
-  },
-  {
-    id: 'alance', name: 'Alance', title: 'The maroon bird', portrait: 'art/lib/alance-perch.webp', bird: true, theme: null,
-    facts: [['Calling', 'Ouldeon\u2019s companion'], ['Home', 'A cliff nest near Alancia Peak'], ['Size', 'A raven, or a horse'], ['Kind', 'Perhaps the only one']],
-    quote: 'A rapid chirp. Ouldeon says it was rude.',
-    tale: [
-      'Alance is ancient, and may be the only one of her kind. She speaks with Ouldeon in a language no one else knows.',
-      'She can grow from the size of a raven to the size of a horse, but at full size she cannot speak: grief costs her language. She saved Gideon from a falling boulder at the peak that bears her name.'
-    ],
-    scores: { might: 14, agility: 17, endurance: 15, lore: 16, wits: 15, presence: 13 }, life: null,
-    skill: ['Raven or horse', 'Changing size speeds her healing, and a rapid chirp opens the rock to her treasure cave'],
-    gear: ['Deep maroon feathers with a faint sheen', 'A hidden treasure cave', 'One feather missing, said to be in a certain hat'],
-    traits: [['Ideal', 'Say nothing that matters to anyone but Ouldeon'], ['Bond', 'Ouldeon'], ['Flaw', 'Grief, at full size']]
   }
 ];
