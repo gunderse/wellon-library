@@ -126,8 +126,8 @@ export const BOOKS = [
     plate: 'art/plates/roads.webp', preview: 'music/preview-roads.mp3',
     shots: [
       ['art/shots/roads-1', "Ouldeon's welcome and the rules of the road."],
-      ['art/shots/roads-2', 'Spring, year one: a fresh hand of dominoes.'],
-      ['art/shots/roads-3', 'Lay the road from the mine, then Topple it.'],
+      ['art/shots/roads-2', 'Spring, year one: lay the road from the mine toward the well.'],
+      ['art/shots/roads-3', 'The Topple: flick the first domino when the needle hits the gold.'],
       ['art/shots/roads-4', 'The hamlet keeps what every Topple brings home.']
     ],
     overview: 'Lay a road of dominoes out from the Hearth, topple it, and let the cascade bring the harvest in. Choose Wellon in its Settings, under Story.',

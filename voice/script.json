@@ -1,54 +1,336 @@
 {
   "out": "voice/library",
   "lines": [
-    {"key": "door-first", "voice": "Ouldeon", "say": "The door opens for those who know the knots. [pause] Tonight, I will pretend you do.", "text": "The door opens for those who know the knots. Tonight, I will pretend you do."},
-    {"key": "door-return", "voice": "Ouldeon", "say": "You again. [short pause] The knots remember your fingers.", "text": "You again. The knots remember your fingers."},
-    {"key": "welcome-first", "voice": "Ouldeon", "say": "[sigh] A visitor. [pause] Wipe your feet. The tree remembers mud.", "text": "A visitor. Wipe your feet. The tree remembers mud."},
-    {"key": "welcome-return", "voice": "Ouldeon", "say": "Back so soon. [pause] The books said you would be.", "text": "Back so soon. The books said you would be."},
-    {"key": "welcome-night", "voice": "Ouldeon", "say": "It is late. [short pause] The best books are always read when you should be asleep.", "text": "It is late. The best books are always read when you should be asleep."},
-    {"key": "welcome-morning", "voice": "Ouldeon", "say": "The light shines upon us today. [pause] I would keep your voice down.", "text": "The light shines upon us today. I would keep your voice down."},
-    {"key": "idle-1", "voice": "Ouldeon", "say": "Take your time. [pause] I have had an [emphasis] indecent amount of it.", "text": "Take your time. I have had an indecent amount of it."},
-    {"key": "idle-2", "voice": "Ouldeon", "say": "Every book on these shelves was written by someone who thought they knew the ending.", "text": "Every book on these shelves was written by someone who thought they knew the ending."},
-    {"key": "idle-3", "voice": "Ouldeon", "say": "Alance does not care for staring. [short pause] Neither do I.", "text": "Alance does not care for staring. Neither do I."},
-    {"key": "idle-4", "voice": "Ouldeon", "say": "[clearing throat] You are allowed to touch them. [pause] That is what they are for.", "text": "You are allowed to touch them. That is what they are for."},
-    {"key": "book-dtr-select", "voice": "Ouldeon", "say": "A small fire on a long road. [pause] Everyone watches the fire. [short pause] Watch the [emphasis] road.", "text": "A small fire on a long road. Everyone watches the fire. Watch the road."},
-    {"key": "book-dtr-begin", "voice": "Ouldeon", "say": "Hold the road, Reeve. [short pause] Begin.", "text": "Hold the road, Reeve. Begin."},
-    {"key": "book-sw-select", "voice": "Ouldeon", "say": "A castle that stands because one woman will not sleep. [pause] Count the nights [emphasis] slowly.", "text": "A castle that stands because one woman will not sleep. Count the nights slowly."},
-    {"key": "book-sw-begin", "voice": "Ouldeon", "say": "Light the candle. [pause] Begin.", "text": "Light the candle. Begin."},
-    {"key": "book-bow-select", "voice": "Ouldeon", "say": "Steel, spoils, and the Wither at the door. [pause] Some people [emphasis] enjoy that sort of thing.", "text": "Steel, spoils, and the Wither at the door. Some people enjoy that sort of thing."},
-    {"key": "book-bow-begin", "voice": "Ouldeon", "say": "Try not to bleed on the pages. [short pause] Begin.", "text": "Try not to bleed on the pages. Begin."},
-    {"key": "book-roads-select", "voice": "Ouldeon", "say": "Bones, barley and a long winter. [pause] Never trust a game that calls itself [emphasis] only a game.", "text": "Bones, barley and a long winter. Never trust a game that calls itself only a game."},
-    {"key": "book-roads-begin", "voice": "Ouldeon", "say": "Count your bones. [short pause] Begin.", "text": "Count your bones. Begin."},
-    {"key": "book-rpg-sealed", "voice": "Ouldeon", "say": "Not finished. [pause] The author keeps rewriting the first chapter. [short pause] I know the feeling.", "text": "Not finished. The author keeps rewriting the first chapter. I know the feeling."},
-    {"key": "book-world-sealed", "voice": "Ouldeon", "say": "Blank pages. [pause] The most [emphasis] dangerous kind.", "text": "Blank pages. The most dangerous kind."},
-    {"key": "book-new-ink", "voice": "Ouldeon", "say": "Someone has been writing. [pause] There is fresh ink on that one.", "text": "Someone has been writing. There is fresh ink on that one."},
-    {"key": "book-close", "voice": "Ouldeon", "say": "Back on the shelf, then. [short pause] Books are patient. [pause] People are not.", "text": "Back on the shelf, then. Books are patient. People are not."},
-    {"key": "return-from-game", "voice": "Ouldeon", "say": "You came back. [pause] Most do. [short pause] Eventually.", "text": "You came back. Most do. Eventually."},
-    {"key": "stair", "voice": "Ouldeon", "say": "Up there? [pause] No. [short pause] Not yet.", "text": "Up there? No. Not yet."},
-    {"key": "alance", "voice": "Ouldeon", "say": "She says you have crumbs on your sleeve. [short pause] I am translating [emphasis] loosely.", "text": "She says you have crumbs on your sleeve. I am translating loosely."},
-    {"key": "install", "voice": "Ouldeon", "say": "If you mean to stay, keep the library in your pocket. [pause] I will not tell anyone.", "text": "If you mean to stay, keep the library in your pocket. I will not tell anyone."},
-    {"key": "offline", "voice": "Ouldeon", "say": "The roads are dark tonight. [pause] The books you have already opened will still read.", "text": "The roads are dark tonight. The books you have already opened will still read."},
-    {"key": "book-dtr-erwin-1", "voice": "Erwin", "say": "Keep the fire small and the road clear. [pause] The rest is just hammering.", "text": "Keep the fire small and the road clear. The rest is just hammering."},
-    {"key": "book-dtr-erwin-2", "voice": "Erwin", "say": "Every Reeve thinks the towers hold the road. [short pause] It's the [emphasis] people behind them.", "text": "Every Reeve thinks the towers hold the road. It's the people behind them."},
-    {"key": "book-sw-eryss-1", "voice": "Eryss", "say": "Eighteen nights. [pause] I have counted every one of them [emphasis] twice.", "text": "Eighteen nights. I have counted every one of them twice.", "slow": true},
-    {"key": "book-sw-eryss-2", "voice": "Eryss", "say": "My mother wrote that the castle stands because someone stays awake. [pause] Tonight, that's [emphasis] you.", "text": "My mother wrote that the castle stands because someone stays awake. Tonight, that's you.", "slow": true},
-    {"key": "book-bow-gideon-1", "voice": "Gideon", "say": "I was not enough. [pause] I came anyhow.", "text": "I was not enough. I came anyhow."},
-    {"key": "book-bow-gideon-2", "voice": "Gideon", "say": "Bring a bow, a good cloak and more patience than you think. [short pause] The Wither doesn't hurry.", "text": "Bring a bow, a good cloak and more patience than you think. The Wither doesn't hurry."},
-    {"key": "book-roads-simonus-1", "voice": "Simonus", "say": "Every road has a song. [pause] I just can't remember where I learned this one.", "text": "Every road has a song. I just can't remember where I learned this one.", "slow": true},
-    {"key": "book-roads-simonus-2", "voice": "Simonus", "say": "Lay the bones, sow the field, sing when winter comes. [short pause] It helps. [pause] I think.", "text": "Lay the bones, sow the field, sing when winter comes. It helps. I think.", "slow": true},
-    {"key": "visit-pike-1", "voice": "Pike", "say": "Ouldeon! [short pause] I need a library card. [pause] Or I could just [emphasis] make one.", "text": "Ouldeon! I need a library card. Or I could just make one."},
-    {"key": "visit-pike-2", "voice": "Ouldeon", "say": "We do not have library cards. [pause] Please stop making them.", "text": "We do not have library cards. Please stop making them."},
-    {"key": "visit-fox-1", "voice": "Fox", "say": "Lovely collection. [pause] Shame if one went [emphasis] missing.", "text": "Lovely collection. Shame if one went missing."},
-    {"key": "visit-fox-2", "voice": "Ouldeon", "say": "Put it back, Cassius.", "text": "Put it back, Cassius."},
-    {"key": "visit-fox-3", "voice": "Fox", "say": "[chuckle] Worth a try.", "text": "Worth a try."},
-    {"key": "visit-erwin-1", "voice": "Erwin", "say": "Brought you a new hinge for the stair. [short pause] It squeaked.", "text": "Brought you a new hinge for the stair. It squeaked."},
-    {"key": "visit-erwin-2", "voice": "Ouldeon", "say": "It squeaks because I [emphasis] want it to.", "text": "It squeaks because I want it to."},
-    {"key": "visit-gideon-1", "voice": "Gideon", "say": "Any word from Alance?", "text": "Any word from Alance?"},
-    {"key": "visit-gideon-2", "voice": "Ouldeon", "say": "[sigh] She is on the top shelf, glaring at you. [pause] That is the word.", "text": "She is on the top shelf, glaring at you. That is the word."},
-    {"key": "visit-eryss-1", "voice": "Eryss", "say": "Your star charts are out of date, Ouldeon.", "text": "Your star charts are out of date, Ouldeon.", "slow": true},
-    {"key": "visit-eryss-2", "voice": "Ouldeon", "say": "The stars have not complained.", "text": "The stars have not complained."},
-    {"key": "visit-simonus-1", "voice": "Simonus", "say": "Shall I play something?", "text": "Shall I play something?", "slow": true},
-    {"key": "visit-simonus-2", "voice": "Ouldeon", "say": "[pause] Something short.", "text": "Something short."},
-    {"key": "visit-simonus-3", "voice": "Simonus", "say": "[chuckle] They're all short. [pause] I just forget where they end.", "text": "They're all short. I just forget where they end.", "slow": true}
+    {
+      "key": "door-ask",
+      "voice": "Ouldeon",
+      "say": "Good evening. [pause] This door does not open for everyone. [short pause] Three knots, in their order.",
+      "text": "Good evening. This door does not open for everyone. Three knots, in their order."
+    },
+    {
+      "key": "door-ask-return",
+      "voice": "Ouldeon",
+      "say": "The knock, if you please. [short pause] Three knots. [pause] The oak is listening.",
+      "text": "The knock, if you please. Three knots. The oak is listening."
+    },
+    {
+      "key": "door-wrong-1",
+      "voice": "Ouldeon",
+      "say": "No. [pause] That was a knock, but it was not [emphasis] ours.",
+      "text": "No. That was a knock, but it was not ours."
+    },
+    {
+      "key": "door-wrong-2",
+      "voice": "Ouldeon",
+      "say": "[sigh] The oak is patient. [short pause] I am less so. [pause] Three knots, in their order.",
+      "text": "The oak is patient. I am less so. Three knots, in their order."
+    },
+    {
+      "key": "door-rest",
+      "voice": "Ouldeon",
+      "say": "Sit a moment. [pause] The oak is thinking, [short pause] and it thinks [emphasis] slowly.",
+      "text": "Sit a moment. The oak is thinking, and it thinks slowly."
+    },
+    {
+      "key": "door-first",
+      "voice": "Ouldeon",
+      "say": "You know the knots. [pause] Then you were expected. [short pause] Come in.",
+      "text": "You know the knots. Then you were expected. Come in."
+    },
+    {
+      "key": "door-return",
+      "voice": "Ouldeon",
+      "say": "You again. [short pause] The knots remember your fingers.",
+      "text": "You again. The knots remember your fingers."
+    },
+    {
+      "key": "welcome-first",
+      "voice": "Ouldeon",
+      "say": "[sigh] A visitor. [pause] Wipe your feet. The tree remembers mud.",
+      "text": "A visitor. Wipe your feet. The tree remembers mud."
+    },
+    {
+      "key": "welcome-return",
+      "voice": "Ouldeon",
+      "say": "Back so soon. [pause] The books said you would be.",
+      "text": "Back so soon. The books said you would be."
+    },
+    {
+      "key": "welcome-night",
+      "voice": "Ouldeon",
+      "say": "It is late. [short pause] The best books are always read when you should be asleep.",
+      "text": "It is late. The best books are always read when you should be asleep."
+    },
+    {
+      "key": "welcome-morning",
+      "voice": "Ouldeon",
+      "say": "The light shines upon us today. [pause] I would keep your voice down.",
+      "text": "The light shines upon us today. I would keep your voice down."
+    },
+    {
+      "key": "idle-1",
+      "voice": "Ouldeon",
+      "say": "Take your time. [pause] I have had an [emphasis] indecent amount of it.",
+      "text": "Take your time. I have had an indecent amount of it."
+    },
+    {
+      "key": "idle-2",
+      "voice": "Ouldeon",
+      "say": "Every book on these shelves was written by someone who thought they knew the ending.",
+      "text": "Every book on these shelves was written by someone who thought they knew the ending."
+    },
+    {
+      "key": "idle-3",
+      "voice": "Ouldeon",
+      "say": "Alance does not care for staring. [short pause] Neither do I.",
+      "text": "Alance does not care for staring. Neither do I."
+    },
+    {
+      "key": "idle-4",
+      "voice": "Ouldeon",
+      "say": "[clearing throat] You are allowed to touch them. [pause] That is what they are for.",
+      "text": "You are allowed to touch them. That is what they are for."
+    },
+    {
+      "key": "book-dtr-select",
+      "voice": "Ouldeon",
+      "say": "A small fire on a long road. [pause] Everyone watches the fire. [short pause] Watch the [emphasis] road.",
+      "text": "A small fire on a long road. Everyone watches the fire. Watch the road."
+    },
+    {
+      "key": "book-dtr-begin",
+      "voice": "Ouldeon",
+      "say": "Hold the road, Reeve. [short pause] Begin.",
+      "text": "Hold the road, Reeve. Begin."
+    },
+    {
+      "key": "book-sw-select",
+      "voice": "Ouldeon",
+      "say": "A castle that stands because one woman will not sleep. [pause] Count the nights [emphasis] slowly.",
+      "text": "A castle that stands because one woman will not sleep. Count the nights slowly."
+    },
+    {
+      "key": "book-sw-begin",
+      "voice": "Ouldeon",
+      "say": "Light the candle. [pause] Begin.",
+      "text": "Light the candle. Begin."
+    },
+    {
+      "key": "book-bow-select",
+      "voice": "Ouldeon",
+      "say": "Steel, spoils, and the Wither at the door. [pause] Some people [emphasis] enjoy that sort of thing.",
+      "text": "Steel, spoils, and the Wither at the door. Some people enjoy that sort of thing."
+    },
+    {
+      "key": "book-bow-begin",
+      "voice": "Ouldeon",
+      "say": "Try not to bleed on the pages. [short pause] Begin.",
+      "text": "Try not to bleed on the pages. Begin."
+    },
+    {
+      "key": "book-roads-select",
+      "voice": "Ouldeon",
+      "say": "Bones, barley and a long winter. [pause] Never trust a game that calls itself [emphasis] only a game.",
+      "text": "Bones, barley and a long winter. Never trust a game that calls itself only a game."
+    },
+    {
+      "key": "book-roads-begin",
+      "voice": "Ouldeon",
+      "say": "Count your bones. [short pause] Begin.",
+      "text": "Count your bones. Begin."
+    },
+    {
+      "key": "book-rpg-sealed",
+      "voice": "Ouldeon",
+      "say": "Not finished. [pause] The author keeps rewriting the first chapter. [short pause] I know the feeling.",
+      "text": "Not finished. The author keeps rewriting the first chapter. I know the feeling."
+    },
+    {
+      "key": "book-world-sealed",
+      "voice": "Ouldeon",
+      "say": "Blank pages. [pause] The most [emphasis] dangerous kind.",
+      "text": "Blank pages. The most dangerous kind."
+    },
+    {
+      "key": "book-new-ink",
+      "voice": "Ouldeon",
+      "say": "Someone has been writing. [pause] There is fresh ink on that one.",
+      "text": "Someone has been writing. There is fresh ink on that one."
+    },
+    {
+      "key": "book-close",
+      "voice": "Ouldeon",
+      "say": "Back on the shelf, then. [short pause] Books are patient. [pause] People are not.",
+      "text": "Back on the shelf, then. Books are patient. People are not."
+    },
+    {
+      "key": "return-from-game",
+      "voice": "Ouldeon",
+      "say": "You came back. [pause] Most do. [short pause] Eventually.",
+      "text": "You came back. Most do. Eventually."
+    },
+    {
+      "key": "stair",
+      "voice": "Ouldeon",
+      "say": "Up there? [pause] No. [short pause] Not yet.",
+      "text": "Up there? No. Not yet."
+    },
+    {
+      "key": "alance",
+      "voice": "Ouldeon",
+      "say": "She says you have crumbs on your sleeve. [short pause] I am translating [emphasis] loosely.",
+      "text": "She says you have crumbs on your sleeve. I am translating loosely."
+    },
+    {
+      "key": "install",
+      "voice": "Ouldeon",
+      "say": "If you mean to stay, keep the library in your pocket. [pause] I will not tell anyone.",
+      "text": "If you mean to stay, keep the library in your pocket. I will not tell anyone."
+    },
+    {
+      "key": "offline",
+      "voice": "Ouldeon",
+      "say": "The roads are dark tonight. [pause] The books you have already opened will still read.",
+      "text": "The roads are dark tonight. The books you have already opened will still read."
+    },
+    {
+      "key": "book-dtr-erwin-1",
+      "voice": "Erwin",
+      "say": "Keep the fire small and the road clear. [pause] The rest is just hammering.",
+      "text": "Keep the fire small and the road clear. The rest is just hammering."
+    },
+    {
+      "key": "book-dtr-erwin-2",
+      "voice": "Erwin",
+      "say": "Every Reeve thinks the towers hold the road. [short pause] It's the [emphasis] people behind them.",
+      "text": "Every Reeve thinks the towers hold the road. It's the people behind them."
+    },
+    {
+      "key": "book-sw-eryss-1",
+      "voice": "Eryss",
+      "say": "Eighteen nights. [pause] I have counted every one of them [emphasis] twice.",
+      "text": "Eighteen nights. I have counted every one of them twice.",
+      "slow": true
+    },
+    {
+      "key": "book-sw-eryss-2",
+      "voice": "Eryss",
+      "say": "My mother wrote that the castle stands because someone stays awake. [pause] Tonight, that's [emphasis] you.",
+      "text": "My mother wrote that the castle stands because someone stays awake. Tonight, that's you.",
+      "slow": true
+    },
+    {
+      "key": "book-bow-gideon-1",
+      "voice": "Gideon",
+      "say": "I was not enough. [pause] I came anyhow.",
+      "text": "I was not enough. I came anyhow."
+    },
+    {
+      "key": "book-bow-gideon-2",
+      "voice": "Gideon",
+      "say": "Bring a bow, a good cloak and more patience than you think. [short pause] The Wither doesn't hurry.",
+      "text": "Bring a bow, a good cloak and more patience than you think. The Wither doesn't hurry."
+    },
+    {
+      "key": "book-roads-simonus-1",
+      "voice": "Simonus",
+      "say": "Every road has a song. [pause] I just can't remember where I learned this one.",
+      "text": "Every road has a song. I just can't remember where I learned this one.",
+      "slow": true
+    },
+    {
+      "key": "book-roads-simonus-2",
+      "voice": "Simonus",
+      "say": "Lay the bones, sow the field, sing when winter comes. [short pause] It helps. [pause] I think.",
+      "text": "Lay the bones, sow the field, sing when winter comes. It helps. I think.",
+      "slow": true
+    },
+    {
+      "key": "visit-pike-1",
+      "voice": "Pike",
+      "say": "Ouldeon! [short pause] I need a library card. [pause] Or I could just [emphasis] make one.",
+      "text": "Ouldeon! I need a library card. Or I could just make one."
+    },
+    {
+      "key": "visit-pike-2",
+      "voice": "Ouldeon",
+      "say": "We do not have library cards. [pause] Please stop making them.",
+      "text": "We do not have library cards. Please stop making them."
+    },
+    {
+      "key": "visit-fox-1",
+      "voice": "Fox",
+      "say": "Lovely collection. [pause] Shame if one went [emphasis] missing.",
+      "text": "Lovely collection. Shame if one went missing."
+    },
+    {
+      "key": "visit-fox-2",
+      "voice": "Ouldeon",
+      "say": "Put it back, Cassius.",
+      "text": "Put it back, Cassius."
+    },
+    {
+      "key": "visit-fox-3",
+      "voice": "Fox",
+      "say": "[chuckle] Worth a try.",
+      "text": "Worth a try."
+    },
+    {
+      "key": "visit-erwin-1",
+      "voice": "Erwin",
+      "say": "Brought you a new hinge for the stair. [short pause] It squeaked.",
+      "text": "Brought you a new hinge for the stair. It squeaked."
+    },
+    {
+      "key": "visit-erwin-2",
+      "voice": "Ouldeon",
+      "say": "It squeaks because I [emphasis] want it to.",
+      "text": "It squeaks because I want it to."
+    },
+    {
+      "key": "visit-gideon-1",
+      "voice": "Gideon",
+      "say": "Any word from Alance?",
+      "text": "Any word from Alance?"
+    },
+    {
+      "key": "visit-gideon-2",
+      "voice": "Ouldeon",
+      "say": "[sigh] She is on the top shelf, glaring at you. [pause] That is the word.",
+      "text": "She is on the top shelf, glaring at you. That is the word."
+    },
+    {
+      "key": "visit-eryss-1",
+      "voice": "Eryss",
+      "say": "Your star charts are out of date, Ouldeon.",
+      "text": "Your star charts are out of date, Ouldeon.",
+      "slow": true
+    },
+    {
+      "key": "visit-eryss-2",
+      "voice": "Ouldeon",
+      "say": "The stars have not complained.",
+      "text": "The stars have not complained."
+    },
+    {
+      "key": "visit-simonus-1",
+      "voice": "Simonus",
+      "say": "Shall I play something?",
+      "text": "Shall I play something?",
+      "slow": true
+    },
+    {
+      "key": "visit-simonus-2",
+      "voice": "Ouldeon",
+      "say": "[pause] Something short.",
+      "text": "Something short."
+    },
+    {
+      "key": "visit-simonus-3",
+      "voice": "Simonus",
+      "say": "[chuckle] They're all short. [pause] I just forget where they end.",
+      "text": "They're all short. I just forget where they end.",
+      "slow": true
+    }
   ]
 }

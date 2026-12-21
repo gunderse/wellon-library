@@ -32,3 +32,22 @@ GitHub Pages, deployed from the `main` branch root. No build step.
 ## Checks
 
 `?debug` in the address exposes `window.__lib` for browser checks.
+
+## The knock (door code)
+
+The door can require three knots, touched in their order, before it opens. Only a salted PBKDF2-SHA256 hash
+of the knock (300,000 rounds) is kept in `src/lock.js`; the knock itself is never in the page or the repo.
+Knots are numbered like a clock face: 12 at the top, then 1 to 11 going clockwise.
+
+To set or change the knock:
+
+1. Open the library with `?knock` at the end of the address (for example `https://gunderse.github.io/wellon-library/?knock`).
+2. Touch the three knots of the new knock, then the same three again.
+3. Copy the line it shows and paste it over the `export const LOCK = ...` line in `src/lock.js`, then commit and push.
+
+`LOCK = null` leaves the door open to a single touch. Once the right knock is given, the door stays open for that
+browser tab's session (until the tab closes), so coming back from a game doesn't ask again.
+
+Limits: this keeps casual visitors out, and nobody can read the knock from the page. It is not strong security:
+three knots of twelve allow only 1,728 knocks, so someone determined could try them all against the hash, and the
+games themselves stay public at their own addresses.

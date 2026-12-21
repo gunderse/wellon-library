@@ -3,8 +3,10 @@ import { BOOKS } from './books.js';
 import { CAST, LINES, VISITS, IDLE } from './lines.js';
 import { emblem } from './emblems.js';
 import * as A from './audio.js';
+import { LOCK } from './lock.js';
+import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -48,9 +50,15 @@ function buildDoor() {
     const a = -Math.PI / 2 + i * Math.PI / 6;
     const k = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     k.setAttribute('class', 'knot'); k.setAttribute('transform', `translate(${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)})`);
-    k.innerHTML = '<circle class="glow" r="22"/><ellipse class="ring" rx="13" ry="11"/><ellipse class="core" rx="7" ry="6"/>';
+    k.innerHTML = '<circle class="hit" r="25"/><circle class="glow" r="22"/><ellipse class="ring" rx="13" ry="11"/><ellipse class="core" rx="7" ry="6"/>';
+    k.dataset.i = i; k.setAttribute('aria-label', `Knot at ${i || 12} o\u2019clock`);
+    k.addEventListener('click', (e) => { e.stopPropagation(); tapKnot(i); });
     g.appendChild(k); knots.push(k);
   }
+  // Three ember sockets below the ring count the taps of a knock
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.setAttribute('id', 'pips'); p.setAttribute('class', 'pips');
+  p.innerHTML = [-26, 0, 26].map((dx) => `<g class="pip" transform="translate(${cx + dx} ${cy + r + 52})"><circle class="pglow" r="15"/><circle class="psock" r="7.5"/></g>`).join('');
+  g.parentNode.appendChild(p);
 }
 let doorReady = false;
 async function wakeDoor() {
@@ -63,12 +71,68 @@ async function wakeDoor() {
     while (loaded / total < (i + 1) / 13 && Date.now() - t0 < 6000) await wait(40);
     knots[i].classList.add('lit'); await wait(reduced ? 0 : step);
   }
-  doorReady = true; $('#doorHint').textContent = 'Touch the door';
-  $('#door').classList.add('ready');
+  doorReady = true; $('#door').classList.add('ready');
+  if (gate.setting) { $('#doorHint').textContent = 'Touch three knots for the new knock'; armKnots(); return; }
+  if (!gate.locked) { $('#doorHint').textContent = 'Touch the door'; return; }
+  $('#doorHint').textContent = 'Touch three knots, in their order'; armKnots();
+  say(visited ? 'door-ask-return' : 'door-ask');
 }
+
+// ---------------- The knock ----------------
+// With a lock set, the door opens only to the right three knots in the right order. Only a slow,
+// salted hash of the knock is shipped (src/lock.js); the knock itself is never in the page.
+const params = new URLSearchParams(location.search);
+const gate = {
+  setting: params.has('knock'),
+  locked: !!(LOCK && LOCK.hash) && sessionStorage.getItem('lib-open') !== (LOCK && LOCK.hash.slice(0, 12)),
+  seq: [], busy: false, wrong: 0, first: null
+};
+function armKnots() {
+  $('#door').classList.add('knocking');
+  knots.forEach((k) => { k.setAttribute('role', 'button'); k.setAttribute('tabindex', '0'); });
+}
+function pips() { $('#pips').querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('on', i < gate.seq.length)); }
+async function tapKnot(i) {
+  if (!doorReady || state.inRoom || gate.busy || !(gate.locked || gate.setting)) { if (!gate.locked && !gate.setting) enter(); return; }
+  A.unlock(); A.sfx.knot(i);
+  const k = knots[i]; k.classList.remove('struck'); void k.getBBox(); k.classList.add('struck');
+  gate.seq.push(i); pips();
+  if (gate.seq.length < 3) return;
+  const seq = gate.seq; gate.busy = true; $('#pips').classList.add('listen');
+  if (gate.setting) { await setKnock(seq); return; }
+  const [ok] = await Promise.all([checkKnock(seq, LOCK).catch(() => false), wait(reduced ? 0 : 700)]);
+  $('#pips').classList.remove('listen');
+  if (ok) {
+    sessionStorage.setItem('lib-open', LOCK.hash.slice(0, 12)); gate.locked = false;
+    seq.forEach((n, j) => setTimeout(() => knots[n].classList.add('chosen'), j * 160));
+    await wait(reduced ? 0 : 600); enter(); return;
+  }
+  gate.wrong++; A.sfx.shake();
+  const d = $('#door'); d.classList.remove('refuse'); void d.offsetWidth; d.classList.add('refuse');
+  await wait(450); gate.seq = []; pips();
+  if (gate.wrong % 3 === 0) {
+    say('door-rest'); $('#door').classList.add('resting'); $('#doorHint').textContent = 'The oak is thinking\u2026';
+    await wait(9000); $('#door').classList.remove('resting'); $('#doorHint').textContent = 'Touch three knots, in their order';
+  } else say(gate.wrong % 3 === 1 ? 'door-wrong-1' : 'door-wrong-2');
+  gate.busy = false;
+}
+// ?knock: choose a new knock on the real door, twice, and get the line for src/lock.js.
+async function setKnock(seq) {
+  await wait(reduced ? 0 : 400); $('#pips').classList.remove('listen');
+  if (!gate.first) { gate.first = seq; gate.seq = []; pips(); gate.busy = false; $('#doorHint').textContent = 'Touch the same three knots again'; return; }
+  const same = seq.join() === gate.first.join(); gate.seq = []; pips();
+  if (!same) { gate.first = null; A.sfx.shake(); $('#doorHint').textContent = 'Those differed. Touch three knots for the new knock'; gate.busy = false; return; }
+  $('#doorHint').textContent = 'Sealing the knock\u2026';
+  const lock = await makeKnock(seq);
+  const line = `export const LOCK = ${JSON.stringify(lock)};`;
+  const box = $('#knockSet'); box.hidden = false; box.querySelector('code').textContent = line;
+  $('#doorHint').textContent = 'The new knock is sealed';
+  box.querySelector('button').onclick = async () => { try { await navigator.clipboard.writeText(line); box.querySelector('button').textContent = 'Copied'; } catch { /* select by hand */ } };
+}
+
 const t0 = Date.now();
 async function enter() {
-  if (!doorReady || state.inRoom) return;
+  if (!doorReady || state.inRoom || gate.locked || gate.setting) return;
   state.inRoom = true;
   A.unlock(); A.sfx.door(); A.playBed('music/door.mp3', { once: true });
   setTimeout(() => A.playBed('music/ouldeon.mp3'), reduced ? 200 : 5200);
@@ -407,7 +471,12 @@ if (!reduced) addEventListener('pointermove', (e) => {
 addEventListener('pointerdown', () => { state.kbd = false; }, true);
 addEventListener('keydown', (e) => {
   state.kbd = true;
-  if (!state.inRoom) { if (e.key === 'Enter' || e.key === ' ') enter(); return; }
+  if (!state.inRoom) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const k = document.activeElement && document.activeElement.closest && document.activeElement.closest('.knot');
+    if (k) { e.preventDefault(); tapKnot(+k.dataset.i); } else enter();
+    return;
+  }
   if (state.shot) {
     if (e.key === 'Escape') hideShot();
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') stepShot(e.key === 'ArrowRight' ? 1 : -1);
@@ -449,4 +518,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 if (new URLSearchParams(location.search).has('still')) document.body.classList.add('still');
-if (new URLSearchParams(location.search).has('debug')) window.__lib = { state, openBook, closeBook, say, enter };
+if (new URLSearchParams(location.search).has('debug')) window.__lib = { state, openBook, closeBook, say, enter, tapKnot, gate };

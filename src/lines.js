@@ -12,7 +12,12 @@ export const CAST = {
 
 const O = 'ouldeon';
 export const LINES = {
-  'door-first': [O, 'The door opens for those who know the knots. Tonight, I will pretend you do.'],
+  'door-ask': [O, 'Good evening. This door does not open for everyone. Three knots, in their order.'],
+  'door-ask-return': [O, 'The knock, if you please. Three knots. The oak is listening.'],
+  'door-wrong-1': [O, 'No. That was a knock, but it was not ours.'],
+  'door-wrong-2': [O, 'The oak is patient. I am less so. Three knots, in their order.'],
+  'door-rest': [O, 'Sit a moment. The oak is thinking, and it thinks slowly.'],
+  'door-first': [O, 'You know the knots. Then you were expected. Come in.'],
   'door-return': [O, 'You again. The knots remember your fingers.'],
   'welcome-first': [O, 'A visitor. Wipe your feet. The tree remembers mud.'],
   'welcome-return': [O, 'Back so soon. The books said you would be.'],

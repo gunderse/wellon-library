@@ -20,7 +20,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #door { cursor: default; background: radial-gradient(120% 80% at 50% 70%, #10182a 0%, #070a12 70%); display: grid; place-items: center; z-index: 5; }
 #door.ready { cursor: pointer; }
 .doorart { position: absolute; inset: 0; width: 100%; height: 100%; }
-.doorart .leaf { transform-origin: 60px 400px; transition: transform 1.9s cubic-bezier(.5,0,.3,1); }
+.doorart .leaf { opacity: 1; pointer-events: auto; transform-origin: 60px 400px; transition: transform 1.9s cubic-bezier(.5,0,.3,1); }
 .doorart .leak { opacity: 0; transition: opacity 1s; filter: blur(3px); }
 #door.ready .leak { opacity: .55; animation: leak 3s ease-in-out infinite; }
 @keyframes leak { 50% { opacity: .8; } }
@@ -413,3 +413,34 @@ body.still #motes { display: none; }
 .vfoot { display: flex; align-items: center; justify-content: center; gap: 18px; height: 52px; }
 .vfoot .turn { position: static; width: 46px; font-size: 38px; }
 .vcount { min-width: 5.5em; text-align: center; font: 400 15px 'Fell', var(--serif); color: #6a4418; letter-spacing: .06em; }
+
+/* the knock: knots are buttons, three embers count the taps */
+.knot .hit { fill: transparent; }
+.knot .core, .knot .glow { transform-box: fill-box; transform-origin: center; }
+#door.knocking { cursor: default; }
+#door.knocking .knot { cursor: pointer; outline: none; }
+#door.knocking .knot:focus-visible .ring { stroke: #ffd77a; stroke-width: 3.5; }
+.knot.struck .core { animation: struck .55s ease-out; }
+.knot.struck .glow { animation: strike .55s ease-out !important; }
+@keyframes struck { 0% { transform: scale(1.5); filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+@keyframes strike { 0% { opacity: 1; transform: scale(1.5); } 100% { opacity: 1; transform: none; } }
+.knot.chosen .glow { animation: none !important; opacity: 1; transform: scale(1.6); transition: transform .4s; }
+#door.refuse .leaf { animation: refuse .42s ease-in-out; }
+@keyframes refuse { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+#door.resting .knot .core { fill: #170c05; transition: fill 1.2s; }
+#door.resting .knot .glow { opacity: .15; animation: none; }
+#door.resting .knot { pointer-events: none; }
+.pips { opacity: 0; transition: opacity .6s; pointer-events: none; }
+#door.knocking .pips { opacity: 1; }
+.pip .psock { fill: #1a0d05; stroke: #5a3a1a; stroke-width: 2; transition: fill .25s; }
+.pip .pglow { fill: url(#knotGlow); opacity: 0; transition: opacity .25s; }
+.pip.on .psock { fill: url(#knotLit); stroke: #c99a3a; }
+.pip.on .pglow { opacity: 1; }
+.pips.listen .pip.on .pglow { animation: knotpulse .7s ease-in-out infinite; }
+.knockset { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 560px); padding: 22px 22px 18px; border-radius: 8px; z-index: 8;
+  background: linear-gradient(135deg, #f6ead0, #e6d3a6); box-shadow: 0 0 0 2px #8a5e26, 0 0 0 5px #3a220c, 0 24px 60px rgba(0,0,0,.6); color: #3a220c;
+  font: 400 16px/1.45 var(--serif); text-align: center; }
+.knockset p { margin: 0 0 12px; }
+.knockset code { display: block; text-align: left; font: 12px/1.4 ui-monospace, Menlo, monospace; background: #fff8e6; border: 1px solid #c9a25a; border-radius: 4px;
+  padding: 10px; word-break: break-all; user-select: all; margin-bottom: 14px; }
+.knockset button { font: 400 18px 'Fell', var(--serif); padding: 8px 22px; border-radius: 6px; color: #fff3d0; background: linear-gradient(#8a2a1a, #5a160c); box-shadow: 0 0 0 1px #c99a3a; }
