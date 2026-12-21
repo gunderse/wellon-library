@@ -1,0 +1,79 @@
+// Every spoken line in the library. The game shows `text`; voice/<key>.mp3 plays when it exists.
+// Claude's drafts, 21 Dec 2026. The voice script with expression tags is in voice/script.json.
+export const CAST = {
+  ouldeon: { name: 'Ouldeon', portrait: 'art/portraits/ouldeon.webp' },
+  erwin: { name: 'Erwin', portrait: 'art/portraits/erwin.webp' },
+  eryss: { name: 'Eryss', portrait: 'art/portraits/eryss.webp' },
+  gideon: { name: 'Gideon', portrait: 'art/portraits/gideon.webp' },
+  simonus: { name: 'Simonus', portrait: 'art/portraits/simonus.webp' },
+  pike: { name: 'Pike', portrait: 'art/portraits/pike.webp' },
+  fox: { name: 'The Fox', portrait: 'art/portraits/fox.webp' }
+};
+
+const O = 'ouldeon';
+export const LINES = {
+  'door-first': [O, 'The door opens for those who know the knots. Tonight, I will pretend you do.'],
+  'door-return': [O, 'You again. The knots remember your fingers.'],
+  'welcome-first': [O, 'A visitor. Wipe your feet. The tree remembers mud.'],
+  'welcome-return': [O, 'Back so soon. The books said you would be.'],
+  'welcome-night': [O, 'It is late. The best books are always read when you should be asleep.'],
+  'welcome-morning': [O, 'The light shines upon us today. I would keep your voice down.'],
+  'idle-1': [O, 'Take your time. I have had an indecent amount of it.'],
+  'idle-2': [O, 'Every book on these shelves was written by someone who thought they knew the ending.'],
+  'idle-3': [O, 'Alance does not care for staring. Neither do I.'],
+  'idle-4': [O, 'You are allowed to touch them. That is what they are for.'],
+  'book-dtr-select': [O, 'A small fire on a long road. Everyone watches the fire. Watch the road.'],
+  'book-dtr-begin': [O, 'Hold the road, Reeve. Begin.'],
+  'book-sw-select': [O, 'A castle that stands because one woman will not sleep. Count the nights slowly.'],
+  'book-sw-begin': [O, 'Light the candle. Begin.'],
+  'book-bow-select': [O, 'Steel, spoils, and the Wither at the door. Some people enjoy that sort of thing.'],
+  'book-bow-begin': [O, 'Try not to bleed on the pages. Begin.'],
+  'book-roads-select': [O, 'Bones, barley and a long winter. Never trust a game that calls itself only a game.'],
+  'book-roads-begin': [O, 'Count your bones. Begin.'],
+  'book-rpg-sealed': [O, 'Not finished. The author keeps rewriting the first chapter. I know the feeling.'],
+  'book-world-sealed': [O, 'Blank pages. The most dangerous kind.'],
+  'book-new-ink': [O, 'Someone has been writing. There is fresh ink on that one.'],
+  'book-close': [O, 'Back on the shelf, then. Books are patient. People are not.'],
+  'return-from-game': [O, 'You came back. Most do. Eventually.'],
+  'stair': [O, 'Up there? No. Not yet.'],
+  'alance': [O, 'She says you have crumbs on your sleeve. I am translating loosely.'],
+  'install': [O, 'If you mean to stay, keep the library in your pocket. I will not tell anyone.'],
+  'offline': [O, 'The roads are dark tonight. The books you have already opened will still read.'],
+
+  // The voice in each book's margin
+  'book-dtr-erwin-1': ['erwin', 'Keep the fire small and the road clear. The rest is just hammering.'],
+  'book-dtr-erwin-2': ['erwin', 'Every Reeve thinks the towers hold the road. It\u2019s the people behind them.'],
+  'book-sw-eryss-1': ['eryss', 'Eighteen nights. I have counted every one of them twice.'],
+  'book-sw-eryss-2': ['eryss', 'My mother wrote that the castle stands because someone stays awake. Tonight, that\u2019s you.'],
+  'book-bow-gideon-1': ['gideon', 'I was not enough. I came anyhow.'],
+  'book-bow-gideon-2': ['gideon', 'Bring a bow, a good cloak and more patience than you think. The Wither doesn\u2019t hurry.'],
+  'book-roads-simonus-1': ['simonus', 'Every road has a song. I just can\u2019t remember where I learned this one.'],
+  'book-roads-simonus-2': ['simonus', 'Lay the bones, sow the field, sing when winter comes. It helps. I think.'],
+
+  // Visitors who drop by the library
+  'visit-pike-1': ['pike', 'Ouldeon! I need a library card. Or I could just make one.'],
+  'visit-pike-2': [O, 'We do not have library cards. Please stop making them.'],
+  'visit-fox-1': ['fox', 'Lovely collection. Shame if one went missing.'],
+  'visit-fox-2': [O, 'Put it back, Cassius.'],
+  'visit-fox-3': ['fox', 'Worth a try.'],
+  'visit-erwin-1': ['erwin', 'Brought you a new hinge for the stair. It squeaked.'],
+  'visit-erwin-2': [O, 'It squeaks because I want it to.'],
+  'visit-gideon-1': ['gideon', 'Any word from Alance?'],
+  'visit-gideon-2': [O, 'She is on the top shelf, glaring at you. That is the word.'],
+  'visit-eryss-1': ['eryss', 'Your star charts are out of date, Ouldeon.'],
+  'visit-eryss-2': [O, 'The stars have not complained.'],
+  'visit-simonus-1': ['simonus', 'Shall I play something?'],
+  'visit-simonus-2': [O, 'Something short.'],
+  'visit-simonus-3': ['simonus', 'They\u2019re all short. I just forget where they end.']
+};
+
+export const VISITS = [
+  ['visit-pike-1', 'visit-pike-2'],
+  ['visit-fox-1', 'visit-fox-2', 'visit-fox-3'],
+  ['visit-erwin-1', 'visit-erwin-2'],
+  ['visit-gideon-1', 'visit-gideon-2'],
+  ['visit-eryss-1', 'visit-eryss-2'],
+  ['visit-simonus-1', 'visit-simonus-2', 'visit-simonus-3']
+];
+
+export const IDLE = ['idle-1', 'idle-2', 'idle-3', 'idle-4'];

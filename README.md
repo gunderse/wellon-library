@@ -1,0 +1,33 @@
+# The Library in the Great Oak
+
+Ouldeon's library of Wellon games. Each book on his shelf is a published Wellon game; opening a book and pressing **Begin** launches it.
+
+Plan: https://claude.ai/artifact/3UW6SaiEQmmJ77NpmSK2kN
+
+## What's here (v0.1.0)
+
+- The door of twelve knots, which light as the library loads; touching it opens the library and starts the music.
+- The library: a shelf of six books (four live games, two sealed), Ouldeon in his medallion, visitors from the cast who drop by, captions for every line.
+- The open book: the game's own key art, a line from its main character, Ouldeon's epigraph, how it plays, and the wax seal that reads Begin.
+- Music: Ouldeon Theme in the room, and a preview of each game's music while its book is open. Music dips while someone speaks.
+- Works on phone, tablet and computer; installs as an app; plays offline once visited.
+
+Stand-in art for now: the room and spines are drawn in code, portraits and frames come from wellon-art-kit. The painted art (prompts lib-01 to lib-06 in the plan) replaces them when it exists.
+
+## Adding a game
+
+1. Add an entry to `src/books.js`.
+2. Put its key art in `art/plates/` and a 60-second music preview in `music/`.
+3. Add Ouldeon's two lines and the main character's two margin lines to `src/lines.js` and `voice/script.json`.
+
+## Voices
+
+`voice/script.json` lists every line (Ouldeon and the cast). Record it in wellon-art-kit with `node tools/voice-gen.mjs voice/library/script.json`, then copy the MP3s into this repo's `voice/` folder. A line with no file just shows its caption.
+
+## Publishing
+
+GitHub Pages, deployed from the `main` branch root. No build step.
+
+## Checks
+
+`?debug` in the address exposes `window.__lib` for browser checks.

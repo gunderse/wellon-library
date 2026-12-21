@@ -1,0 +1,26 @@
+// The library's own service worker. Its scope is only this site's folder, so it never touches a game's files.
+const V = 'lib-0.1.0';
+const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'src/main.js', 'src/books.js', 'src/lines.js', 'src/audio.js', 'src/emblems.js',
+  'fonts/im-fell-english-sc-latin-400-normal.woff2', 'fonts/nunito-latin-700-normal.woff2',
+  'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', 'art/ui/ui-ring.webp', 'art/ui/ui-close.webp', 'art/ui/ui-rule.webp',
+  'art/ui/ui-md-music.webp', 'art/ui/ui-md-sound.webp', 'icons/icon-192.png'];
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(new URL('./', location).pathname)) return;
+  if (e.request.headers.get('range')) return; // let the browser stream music directly
+  const shell = e.request.mode === 'navigate' || /\.(js|css|html|webmanifest)$/.test(u.pathname);
+  if (shell) {
+    // Network first for code, so a new version shows up; cache as the fallback when offline.
+    e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(V).then((ca) => ca.put(e.request, c)); return r; })
+      .catch(() => caches.match(e.request).then((m) => m || caches.match('index.html'))));
+  } else {
+    e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request).then((r) => {
+      if (r.ok && r.status === 200) { const c = r.clone(); caches.open(V).then((ca) => ca.put(e.request, c)); }
+      return r;
+    })));
+  }
+});

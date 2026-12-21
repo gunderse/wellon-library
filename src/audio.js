@@ -1,0 +1,130 @@
+// Music, voice and sound effects. Web Audio gain nodes so volume works on iPhone too.
+const MUSIC = 0.55, DUCKED = 0.18, PREVIEW = 0.5;
+let ctx = null, master, musicBus, sfxBus, voiceBus;
+const prefs = JSON.parse(localStorage.getItem('lib-audio') || '{"music":true,"voice":true}');
+const save = () => localStorage.setItem('lib-audio', JSON.stringify(prefs));
+let speaking = false;
+
+function track(src, loop) {
+  const el = new Audio(); el.src = src; el.loop = loop; el.preload = 'auto'; el.crossOrigin = 'anonymous';
+  const node = ctx.createMediaElementSource(el); const g = ctx.createGain(); g.gain.value = 0;
+  node.connect(g).connect(musicBus);
+  return { el, g };
+}
+const bed = {}; let preview = null; const previews = {};
+
+export function unlock() {
+  if (ctx) { ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.connect(ctx.destination);
+  musicBus = ctx.createGain(); musicBus.gain.value = prefs.music ? MUSIC : 0; musicBus.connect(master);
+  sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+  voiceBus = ctx.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ctx.suspend(); else ctx.resume();
+  });
+}
+
+function ramp(g, v, t = 1.2) {
+  const now = ctx.currentTime; g.gain.cancelScheduledValues(now);
+  g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(v, now + t);
+}
+function setMusicLevel(t = 0.4) { if (ctx) ramp(musicBus, prefs.music ? (speaking ? DUCKED : MUSIC) : 0, t); }
+
+export function playBed(src, { once = false } = {}) {
+  if (!ctx) return;
+  const key = src;
+  if (!bed[key]) bed[key] = track(src, !once);
+  for (const k in bed) if (k !== key) { ramp(bed[k].g, 0, 1.5); }
+  const t = bed[key]; t.el.play().catch(() => {}); ramp(t.g, 1, 1.5);
+  return t;
+}
+export function stopBed(src, time = 2) { if (bed[src]) ramp(bed[src].g, 0, time); }
+
+export function playPreview(src) {
+  if (!ctx) return;
+  for (const k in bed) ramp(bed[k].g, 0.12, 1.5);
+  if (preview && preview !== src) ramp(previews[preview].g, 0, 1);
+  if (!previews[src]) previews[src] = track(src, true);
+  const t = previews[src]; t.el.currentTime = 0; t.el.play().catch(() => {}); ramp(t.g, PREVIEW / MUSIC, 1.5);
+  preview = src;
+}
+export function stopPreview() {
+  if (!ctx || !preview) return;
+  ramp(previews[preview].g, 0, 1.2); const p = previews[preview];
+  setTimeout(() => p.el.pause(), 1400); preview = null;
+  for (const k in bed) if (bed[k].el.loop) ramp(bed[k].g, 1, 1.5);
+}
+
+// Voice: plays voice/<key>.mp3 if it exists; resolves when done (or at once if there is no file).
+const voiceCache = {};
+export function voice(key) {
+  return new Promise((resolve) => {
+    if (!ctx || !prefs.voice) return resolve(false);
+    let a = voiceCache[key];
+    if (!a) { a = new Audio(`voice/${key}.mp3`); a.preload = 'auto'; voiceCache[key] = a;
+      const n = ctx.createMediaElementSource(a); n.connect(voiceBus); }
+    const done = (ok) => { speaking = false; setMusicLevel(0.8); a.onended = a.onerror = null; resolve(ok); };
+    a.onended = () => done(true); a.onerror = () => done(false);
+    a.currentTime = 0;
+    a.play().then(() => { speaking = true; setMusicLevel(0.3); }).catch(() => done(false));
+  });
+}
+export function stopVoice() { for (const k in voiceCache) { voiceCache[k].pause(); } speaking = false; setMusicLevel(0.6); }
+
+export const audioPrefs = () => ({ ...prefs });
+export function toggle(which) { prefs[which] = !prefs[which]; save(); setMusicLevel(0.3); if (which === 'voice' && !prefs.voice) stopVoice(); return prefs[which]; }
+
+// ---- Sound effects, made in code ----
+function noise(dur) {
+  const b = ctx.createBuffer(1, Math.max(1, ctx.sampleRate * dur | 0), ctx.sampleRate);
+  const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = ctx.createBufferSource(); s.buffer = b; return s;
+}
+function env(g, t0, a, peak, rel) {
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + rel);
+}
+export const sfx = {
+  knot(i) { // a soft bell, rising through the twelve knots
+    if (!ctx) return; const t = ctx.currentTime; const base = 392 * Math.pow(2, [0,2,4,5,7,9,11,12,14,16,17,19][i % 12] / 12);
+    [1, 2.01, 3.02].forEach((m, k) => { const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = base * m; env(g, t, 0.01, [0.16, 0.05, 0.025][k], 1.6 - k * 0.4);
+      o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 2); });
+  },
+  door() {
+    if (!ctx) return; const t = ctx.currentTime;
+    const n = noise(2.2); const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 6;
+    f.frequency.setValueAtTime(140, t); f.frequency.linearRampToValueAtTime(90, t + 2);
+    const g = ctx.createGain(); env(g, t, 0.3, 0.5, 1.8); n.connect(f).connect(g).connect(sfxBus); n.start(t);
+    const o = ctx.createOscillator(); const g2 = ctx.createGain(); o.frequency.setValueAtTime(60, t + 1.6);
+    o.frequency.exponentialRampToValueAtTime(30, t + 2.2); env(g2, t + 1.6, 0.01, 0.5, 0.6);
+    o.connect(g2).connect(sfxBus); o.start(t + 1.6); o.stop(t + 2.4);
+  },
+  slide() {
+    if (!ctx) return; const t = ctx.currentTime; const n = noise(0.35); const f = ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 1.2; const g = ctx.createGain(); env(g, t, 0.04, 0.12, 0.28);
+    n.connect(f).connect(g).connect(sfxBus); n.start(t);
+  },
+  page() {
+    if (!ctx) return; const t = ctx.currentTime; const n = noise(0.5); const f = ctx.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.setValueAtTime(1500, t); f.frequency.linearRampToValueAtTime(4000, t + 0.4);
+    const g = ctx.createGain(); env(g, t, 0.06, 0.18, 0.38); n.connect(f).connect(g).connect(sfxBus); n.start(t);
+  },
+  thud() {
+    if (!ctx) return; const t = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.25); env(g, t, 0.005, 0.45, 0.3);
+    o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 0.4); sfx.slide();
+  },
+  seal() {
+    if (!ctx) return; sfx.thud(); const t = ctx.currentTime; const n = noise(1.6); const f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(6000, t + 1.4);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 1.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); n.connect(f).connect(g).connect(sfxBus); n.start(t);
+  },
+  shake() {
+    if (!ctx) return; const t = ctx.currentTime; for (let i = 0; i < 3; i++) { const n = noise(0.08); const g = ctx.createGain();
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; env(g, t + i * 0.09, 0.005, 0.2, 0.07);
+      n.connect(f).connect(g).connect(sfxBus); n.start(t + i * 0.09); }
+  }
+};
