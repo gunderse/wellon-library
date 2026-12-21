@@ -101,3 +101,12 @@ the traits are Claude's drafts.
 - The shelf is Eric's painted shelf (lib-04 cell 15): its carved brackets at the ends, the board repeating between them.
 - Page turns: each outer margin of a book is a full-height strip that turns the page, its arrow at the middle of the side.
 - Alance's medallion shows his whole beak. The old drawn stair stripes by Alance are gone; the stair is a hidden touch spot.
+
+## v0.7.3 (21 Dec)
+
+- The door's words sit on a dark band below the door's glow, so they read on any screen.
+- Each rune rings its own note from one pentatonic scale, so any three in a row sound good together.
+- The two candles on the shelf are gone, and the blank books carry no "Untitled".
+- The Heroes ledger's grey shadow is cleaned off; a straight-on repaint waits on kit prompt Library 10.
+- Clicking Alance: he takes a short flight and Ouldeon translates. Press V in the library for a visitor at once, or open with `?visit` (or `?visit=fox`, `pike`, `erwin`, `gideon`, `eryss`, `simonus`) for one a few seconds after entering.
+- Alance is said "Al-Ance" (rhymes with dance); the two lines that name him wait on a re-record.

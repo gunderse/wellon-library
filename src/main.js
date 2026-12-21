@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.2';
+export const VERSION = '0.7.3';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -162,6 +162,8 @@ async function enter() {
   if (hash && (hash === 'heroes' || BOOKS.some((b) => b.id === hash && b.status === 'published'))) openBook(hash);
   else say(welcome);
   state.lastActivity = Date.now();
+  const q = new URLSearchParams(location.search);
+  if (q.has('visit')) setTimeout(() => visitNow(q.get('visit')), reduced ? 500 : 4500);
 }
 
 // ---------------- The room ----------------
@@ -174,7 +176,7 @@ function spineMarkup(b) {
   const lines = splitTitle(b.title); const longest = Math.max(...lines.map((l) => l.length));
   const fs = Math.min(0.046, ((bt - t) * 0.86) / (longest * 0.62 + 2.2)).toFixed(4);
   return `<span class="leather painted art-${k}" style="--base:${L.base};--dark:${L.dark};--band:${L.band};--tool:${L.tool};--ink:${L.ink};--t:${t * 100}%;--b:${(1 - bt) * 100}%;--fs2:${fs};background-image:url(art/lib/spine-${k}.webp)">
-    <span class="title"><i><b>${lines.join('<br>')}</b></i></span></span>`;
+    ${k === 'untitled' ? '' : `<span class="title"><i><b>${lines.join('<br>')}</b></i></span>`}</span>`;
 }
 // A long title is set on two lines, broken at the space nearest the middle
 function splitTitle(t) {
@@ -547,6 +549,14 @@ async function begin(b) {
 
 // ---------------- Visitors and idle talk ----------------
 function activity() { state.lastActivity = Date.now(); }
+// A visitor at once: press V in the room, or open the library with ?visit (or ?visit=fox, pike, erwin, gideon, eryss, simonus)
+function visitNow(who) {
+  if (!state.inRoom || state.open) return;
+  const pick = who && VISITS.find((v) => v[0].startsWith(`visit-${who}`));
+  const left = VISITS.filter((v) => !state.seenVisits.has(v[0]));
+  const v = pick || (left.length ? left : VISITS)[(Math.random() * (left.length || VISITS.length)) | 0];
+  state.seenVisits.add(v[0]); activity(); say(v);
+}
 setInterval(() => {
   if (!state.inRoom || state.open || document.hidden) return;
   if (Date.now() - state.lastActivity < 38000) return;
@@ -561,7 +571,7 @@ setInterval(() => {
 function layout() {
   const W = innerWidth, H = innerHeight;
   const tall = H > W;
-  const per = tall ? 2.9 : 3.45; // six painted spines, two candles (not on phones) and the gaps, in spine heights
+  const per = tall ? 2.9 : 3.15; // six painted spines, the ledger and the gaps, in spine heights
   const short = !tall && H < 520;
   const sh = Math.min(H * (tall ? 0.34 : short ? 0.56 : 0.46), (W * (tall ? 0.96 : short ? 0.58 : 0.74)) / per, 420);
   document.documentElement.style.setProperty('--spineH', `${Math.round(sh)}px`);
@@ -588,6 +598,7 @@ addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') stepShot(e.key === 'ArrowRight' ? 1 : -1);
     return;
   }
+  if ((e.key === 'v' || e.key === 'V') && !state.open && !e.metaKey && !e.ctrlKey) { visitNow(); return; }
   if (e.key === 'Escape' && state.open) closeBook();
   if (state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const st = $('#book').classList.contains('single') ? 1 : 2; showPage(state.page + (e.key === 'ArrowRight' ? st : -st)); return; }
   if (!state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
@@ -609,7 +620,7 @@ function alanceFly() {
   const a = $('#alance'); if (a.classList.contains('flying')) return;
   A.unlock(); A.sfx.slide(); a.classList.add('flying'); setTimeout(() => a.classList.remove('flying'), reduced ? 300 : 2600);
 }
-$('#alance').addEventListener('click', () => { activity(); alanceFly(); });
+$('#alance').addEventListener('click', () => { activity(); const was = $('#alance').classList.contains('flying'); alanceFly(); if (!was && state.inRoom && !state.open) say('alance'); });
 $('#door').addEventListener('click', enter);
 cap.addEventListener('click', quiet);
 

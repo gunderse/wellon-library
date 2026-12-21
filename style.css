@@ -795,3 +795,9 @@ body.tall .candle { display: none; }
 .book.single .foot > .turn { width: 7%; bottom: 0; }
 /* the stair is only a hidden spot to touch now: the painted room already shows the stair */
 .stair, .stair:hover { background: none; -webkit-mask: none; mask: none; opacity: 1; }
+
+/* ---------------- v0.7.3 ---------------- */
+/* the door's words sit on a soft dark band so the threshold's glow never washes them out */
+.doorhint { padding: .5em 1.8em .55em; border-radius: 999px; color: #f6e7c1; opacity: .95;
+  background: radial-gradient(farthest-side, rgba(10,5,2,.92) 55%, rgba(10,5,2,.7) 80%, rgba(10,5,2,0));
+  text-shadow: 0 1px 2px #000, 0 0 12px #000; bottom: max(1.2vh, env(safe-area-inset-bottom)); }

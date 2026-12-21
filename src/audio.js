@@ -13,6 +13,7 @@ function track(src, loop) {
 }
 const bed = {}; let preview = null; const previews = {};
 
+const RUNE_NOTES = [392, 220, 587.33, 293.66, 440, 196, 329.63, 261.63, 659.25, 523.25, 783.99, 880]; // G3 to A5, C major pentatonic
 export function unlock() {
   if (ctx) { ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -86,8 +87,8 @@ function env(g, t0, a, peak, rel) {
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + rel);
 }
 export const sfx = {
-  knot(i) { // a soft bell, rising through the twelve knots
-    if (!ctx) return; const t = ctx.currentTime; const base = 392 * Math.pow(2, [0,2,4,5,7,9,11,12,14,16,17,19][i % 12] / 12);
+  knot(i) { // a soft bell for each rune: each rings one note of a pentatonic scale, so any three in a row sound well together
+    if (!ctx) return; const t = ctx.currentTime; const base = RUNE_NOTES[i % 12];
     [1, 2.01, 3.02].forEach((m, k) => { const o = ctx.createOscillator(); const g = ctx.createGain();
       o.type = 'sine'; o.frequency.value = base * m; env(g, t, 0.01, [0.16, 0.05, 0.025][k], 1.6 - k * 0.4);
       o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 2); });
