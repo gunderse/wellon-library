@@ -110,3 +110,15 @@ the traits are Claude's drafts.
 - The Heroes ledger's grey shadow is cleaned off; a straight-on repaint waits on kit prompt Library 10.
 - Clicking Alance: he takes a short flight and Ouldeon translates. Press V in the library for a visitor at once, or open with `?visit` (or `?visit=fox`, `pike`, `erwin`, `gideon`, `eryss`, `simonus`) for one a few seconds after entering.
 - Alance is said "Al-Ance" (rhymes with dance); the two lines that name him wait on a re-record.
+
+## v0.7.4 (21 Dec)
+
+- Eric's new Heroes ledger (kit Library 10) stands upright with the other books, its title inked on its paper label. Its painted front cover swings open when the book opens.
+- The shelf is one stretched board between its carved brackets, so no seams show.
+- On a phone held upright: two shelves. The four games and Ouldeon's quill on top; the sealed books and the ledger below, beside Ouldeon. Spine titles are larger.
+- The door waits for a first touch. On a return visit that touch is a knock, a short pause, then Ouldeon. Voice files load ahead, so lines start on time.
+- One voice at a time: a line waits for the one before it to finish. Idle chatter never interrupts.
+- Visits and idle lines come from shuffled decks: each plays once before any repeats, and the order carries over between visits.
+- Touch Ouldeon's quill and inkwell at the end of the shelf for a visitor (V and `?visit` still work).
+- The door's words sit on Eric's carved oak plaque.
+- Alance's two lines are re-recorded as "Al-Ance".

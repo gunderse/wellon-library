@@ -1,5 +1,5 @@
 // The library's own service worker. Its scope is only this site's folder, so it never touches a game's files.
-const V = 'lib-0.7.3';
+const V = 'lib-0.7.4';
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'src/main.js', 'src/books.js', 'src/lock.js', 'src/knock.js', 'src/heroes.js', 'src/runes.js', 'src/lines.js', 'src/audio.js', 'src/emblems.js',
   'fonts/im-fell-english-sc-latin-400-normal.woff2', 'fonts/nunito-latin-700-normal.woff2',
   'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', 'art/ui/ui-ring.webp', 'art/ui/ui-close.webp', 'art/ui/ui-rule.webp',
@@ -14,8 +14,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.headers.get('range')) return; // let the browser stream music directly
   const shell = e.request.mode === 'navigate' || /\.(js|css|html|webmanifest)$/.test(u.pathname);
   if (shell) {
-    // Network first for code, so a new version shows up; cache as the fallback when offline.
-    e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(V).then((ca) => ca.put(e.request, c)); return r; })
+    // Network first for code, past the browser's own short-term cache, so a new version shows on the next load; cache as the fallback when offline.
+    e.respondWith(fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }).then((r) => { const c = r.clone(); if (r.ok) caches.open(V).then((ca) => ca.put(e.request, c)); return r; })
       .catch(() => caches.match(e.request).then((m) => m || caches.match('index.html'))));
   } else {
     e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request).then((r) => {

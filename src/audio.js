@@ -59,12 +59,19 @@ export function stopPreview() {
 
 // Voice: plays voice/<key>.mp3 if it exists; resolves when done (or at once if there is no file).
 const voiceCache = {};
+// Voice files are fetched ahead (before any touch), so a line starts the moment it is asked for.
+// They are wired into the mixer only once sound is unlocked.
+function voiceEl(key) {
+  let a = voiceCache[key];
+  if (!a) { a = new Audio(`voice/${key}.mp3`); a.preload = 'auto'; voiceCache[key] = a; }
+  return a;
+}
+export function preloadVoice(keys) { for (const k of keys) { const a = voiceEl(k); try { a.load(); } catch {} } }
 export function voice(key) {
   return new Promise((resolve) => {
     if (!ctx || !prefs.voice) return resolve(false);
-    let a = voiceCache[key];
-    if (!a) { a = new Audio(`voice/${key}.mp3`); a.preload = 'auto'; voiceCache[key] = a;
-      const n = ctx.createMediaElementSource(a); n.connect(voiceBus); }
+    const a = voiceEl(key);
+    if (!a.wired) { ctx.createMediaElementSource(a).connect(voiceBus); a.wired = true; }
     const done = (ok) => { speaking = false; setMusicLevel(0.8); a.onended = a.onerror = null; resolve(ok); };
     a.onended = () => done(true); a.onerror = () => done(false);
     a.currentTime = 0;
@@ -92,6 +99,22 @@ export const sfx = {
     [1, 2.01, 3.02].forEach((m, k) => { const o = ctx.createOscillator(); const g = ctx.createGain();
       o.type = 'sine'; o.frequency.value = base * m; env(g, t, 0.01, [0.16, 0.05, 0.025][k], 1.6 - k * 0.4);
       o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 2); });
+  },
+  knock() { // three raps of a knuckle on old oak
+    if (!ctx) return; const t0 = ctx.currentTime;
+    [0, 0.2, 0.42].forEach((dt, i) => { const t = t0 + dt;
+      const o = ctx.createOscillator(); const g = ctx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(190 - i * 8, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+      env(g, t, 0.003, 0.55, 0.16); o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 0.25);
+      const n = noise(0.09); const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2.5;
+      const g2 = ctx.createGain(); env(g2, t, 0.002, 0.28, 0.06); n.connect(f).connect(g2).connect(sfxBus); n.start(t); });
+  },
+  quill() { // a nib scratching across paper
+    if (!ctx) return; const t = ctx.currentTime; const n = noise(0.55); const f = ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(2600, t); f.frequency.linearRampToValueAtTime(4200, t + 0.2); f.frequency.linearRampToValueAtTime(3000, t + 0.5);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+    [0, 0.17, 0.33].forEach((d) => { g.gain.exponentialRampToValueAtTime(0.09, t + d + 0.03); g.gain.exponentialRampToValueAtTime(0.01, t + d + 0.14); });
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.52); n.connect(f).connect(g).connect(sfxBus); n.start(t);
   },
   door() {
     if (!ctx) return; const t = ctx.currentTime;

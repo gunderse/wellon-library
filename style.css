@@ -156,8 +156,8 @@ body.tall .plaque h1 { font-size: clamp(22px, 6.2vw, 34px); }
 .spine.out::after, .spine:hover::after { opacity: 1; }
 .spine::after { content: ''; position: absolute; inset: 0; border-radius: 5px; pointer-events: none; opacity: 0; transition: opacity .35s;
   background: linear-gradient(90deg, transparent 10%, rgba(255,235,190,.16) 45%, transparent 80%); }
-.spine:nth-child(5) { transform-origin: 0 100%; } .spine:nth-child(6) { transform: rotate(-4deg); transform-origin: 100% 100%; }
-.spine:nth-child(6):hover { transform: rotate(-4deg) translateY(-2%); }
+.spine[data-id="adventure-begins"] { transform-origin: 0 100%; } .spine[data-id="untitled"] { transform: rotate(-4deg); transform-origin: 100% 100%; }
+.spine[data-id="untitled"]:hover { transform: rotate(-4deg) translateY(-2%); }
 .shelfwrap::before { content: ''; position: absolute; left: -30%; right: -30%; top: -35%; bottom: -10%; pointer-events: none; z-index: 2;
   background: radial-gradient(34% 55% at 6% 72%, rgba(255,180,90,.16), transparent 70%), radial-gradient(34% 55% at 94% 72%, rgba(255,180,90,.16), transparent 70%);
   animation: pool 3.1s ease-in-out infinite; will-change: opacity; }
@@ -530,17 +530,6 @@ body.tall .candle { display: none; }
 
 /* ---------------- The Heroes of Wellon ---------------- */
 /* the ledger lying flat at the end of the shelf */
-.tome { position: relative; align-self: flex-end; width: calc(var(--spineH) * .52); height: calc(var(--spineH) * .2); margin-left: calc(var(--spineH) * .03);
-  transition: transform .35s cubic-bezier(.3,.7,.3,1.3), filter .35s; filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
-.tome .tpages { position: absolute; left: 3%; right: 3%; bottom: 8%; height: 46%; border-radius: 2px;
-  background: repeating-linear-gradient(180deg, #f2e6c6 0 1.5px, #c8b48a 1.5px 3px); box-shadow: inset 0 0 6px rgba(80,50,20,.5); }
-.tome .tcover { position: absolute; inset: 0 0 auto 0; height: 52%; border-radius: 4px 4px 3px 3px; display: grid; place-items: center;
-  background: linear-gradient(180deg, #4a6e42, #2e4a2c 55%, #1a2c16); box-shadow: inset 0 0 0 2px rgba(233,196,106,.55), inset 0 0 0 4px rgba(20,30,15,.6), 0 2px 0 #10190c; }
-.tome::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12%; border-radius: 0 0 4px 4px; background: linear-gradient(#2e4a2c, #13220f); }
-.tome .tcover b { font: 400 calc(var(--spineH) * .036)/1.02 'Fell', var(--serif); text-align: center; letter-spacing: .03em;
-  background: linear-gradient(180deg, #fff3c8, #f2c862 45%, #b07a22 70%, #f7d77e); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.tome:hover, .tome:focus-visible { transform: translateY(-8%); filter: drop-shadow(0 0 14px rgba(255,190,90,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.6)); outline: none; }
-.tome.out { transform: translateY(-14%) scale(1.05); }
 
 /* the sheets */
 .book.heroes .page.right .pc { bottom: 9cqh; }
@@ -578,10 +567,6 @@ body.tall .candle { display: none; }
 .book.single.heroes .legend dt { font-size: 4.2cqw; width: 28cqw; } .book.single.heroes .legend dd { font-size: 4cqw; }
 .book.single.heroes .fw { font-size: 4.8cqw; }
 /* short landscape: keep to the essentials */
-.tome { width: calc(var(--spineH) * .66); height: calc(var(--spineH) * .3); margin-left: calc(var(--spineH) * .06); }
-.tome .tcover b { font-size: calc(var(--spineH) * .05); }
-.tome::before { content: ''; position: absolute; left: 10%; right: -6%; bottom: 100%; height: 34%; border-radius: 3px; transform: rotate(-4deg); transform-origin: 0 100%;
-  background: linear-gradient(180deg, #7a2a1a, #4a140c); box-shadow: inset 0 0 0 2px rgba(233,196,106,.4); }
 .coverflip b { top: 21%; height: 13%; font-size: calc(var(--bh) * .04); }
 /* the Heroes ledger's Back ribbon: returns to the page you came from */
 .rib.back:disabled { filter: brightness(.55) saturate(.6); cursor: default; }
@@ -605,12 +590,6 @@ body.tall .candle { display: none; }
 .leather.painted.art-untitled .title b { background: none; color: #3a2412; -webkit-text-fill-color: #3a2412; filter: none; font-style: italic; letter-spacing: .04em; opacity: .85; }
 
 /* The Heroes of Wellon: a green ledger with iron bands, lying on its side, a paper label down its length */
-.tome { width: calc(var(--spineH) * .7); height: calc(var(--spineH) * .7 * 115 / 364); margin-left: calc(var(--spineH) * .07); }
-.tome::before, .tome::after, .tome .tpages, .tome .tcover { display: none; }
-.tome .tspine { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.tome .tlabel { position: absolute; left: 25%; right: 25%; top: 24%; bottom: 24%; display: grid; place-items: center; border-radius: 2px;
-  background: url(art/lib/page-r.webp) center / cover, #efe2c0; box-shadow: inset 0 0 0 1px rgba(90,60,25,.55), inset 0 0 0 3px rgba(239,226,192,.9), inset 0 0 0 4px rgba(90,60,25,.4), 0 1px 3px rgba(0,0,0,.55); }
-.tome .tlabel b { font: 400 calc(var(--spineH) * .026)/1 'Fell', var(--serif); color: #3a2412; letter-spacing: .05em; white-space: nowrap; font-variant: small-caps; }
 .leather.painted .title b { display: block; line-height: 1.22; text-align: center; }
 .leather.painted .title i { padding: 1em .42em; }
 
@@ -746,14 +725,8 @@ body.tall .candle { display: none; }
 @media (max-width: 700px) { .doortitle { padding-left: calc(clamp(40px, 6.4vmin, 56px) * 2 + 22px); padding-right: calc(clamp(40px, 6.4vmin, 56px) * 2 + 22px); box-sizing: border-box; } }
 
 /* The Heroes of Wellon: Eric's painted green ledger, its title inked on the paper label */
-.tome { width: calc(var(--spineH) * .82); height: calc(var(--spineH) * .82 * 369 / 720); margin-left: calc(var(--spineH) * .04); }
-.tome .tspine, .tome .tlabel { display: none; }
-.tome .tbook { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.tome .tlabel2 { position: absolute; left: 21.5%; width: 20.5%; top: 47%; height: 28%; display: grid; place-items: center; transform: rotate(2.5deg); }
-.tome .tlabel2 b { font: 400 calc(var(--spineH) * .025)/1.05 'Fell', var(--serif); color: #3a2412; text-align: center; letter-spacing: .03em; font-variant: small-caps; }
 .knot.chosen image.glow { transform: none; }
 .knot.struck image.glow { animation: none !important; opacity: 1; transition: opacity .1s; }
-.tome .tbook { transform: translateY(4%); }
 /* IV, laid out again: the deed across the top, then the hero standing full height at the left with gear and nature beside them */
 .hs-d.has-fig .hs-arms { flex: 1; min-height: 0; grid-template-columns: 40% 1fr; align-items: stretch; margin-top: calc(var(--u) * 3); }
 .hs-d.has-fig .hs-figwrap { height: auto; min-height: 0; }
@@ -776,9 +749,6 @@ body.tall .candle { display: none; }
 .plank::before { display: none; }
 .plank::after { top: 92%; }
 /* the Heroes ledger: one drawing, so the inked title always sits on its label */
-.tome .tlabel2 { display: none; }
-.tome svg.tbook { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.tome .tink text { font: 400 22px 'Fell', serif; fill: #3a2412; text-anchor: middle; letter-spacing: .02em; opacity: .9; }
 
 /* page turns: each outer margin is a full-height strip that turns the page, its arrow at the middle of the side */
 .foot > .turn { top: 0; bottom: 0; width: 4.2%; height: auto; aspect-ratio: auto; border-radius: 0; background: none; transform: none; cursor: pointer;
@@ -801,3 +771,34 @@ body.tall .candle { display: none; }
 .doorhint { padding: .5em 1.8em .55em; border-radius: 999px; color: #f6e7c1; opacity: .95;
   background: radial-gradient(farthest-side, rgba(10,5,2,.92) 55%, rgba(10,5,2,.7) 80%, rgba(10,5,2,0));
   text-shadow: 0 1px 2px #000, 0 0 12px #000; bottom: max(1.2vh, env(safe-area-inset-bottom)); }
+
+/* ---------------- v0.7.4 ---------------- */
+/* one board, stretched between its carved brackets, so no seams show along the shelf */
+.plank { border-image: url(art/lib/shelf-hi.webp) 0 150 fill / 0 calc(var(--spineH) * .24 * 150 / 206) stretch; }
+/* spine titles: as large as each painted label allows, larger still on a phone */
+:root { --fscap: .046; }
+body.tall { --fscap: .064; }
+.leather.painted .title { font-size: calc(var(--spineH) * var(--h) * min(var(--fs2), var(--fscap))); }
+/* the Heroes ledger stands with the other books, its title inked on its paper label */
+.leather.painted.art-heroes .title { left: 21%; right: 33%; }
+.leather.painted.art-heroes .title i { background: none; box-shadow: none; padding: 0; }
+.leather.painted.art-heroes .title b { background: none; color: #3a2412; -webkit-text-fill-color: #3a2412; filter: none; letter-spacing: .05em; font-variant: small-caps; opacity: .92; }
+/* Ouldeon's quill and inkwell at the end of the shelf: touch it and someone drops by */
+.inkwell { position: relative; align-self: flex-end; width: calc(var(--spineH) * .25); height: calc(var(--spineH) * .25 * 345 / 198);
+  margin-left: calc(var(--spineH) * .05); padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); transition: transform .35s cubic-bezier(.3,.7,.3,1.3), filter .35s; transform-origin: 50% 100%; }
+.inkwell img { width: 100%; height: 100%; display: block; }
+.inkwell:hover, .inkwell:focus-visible { transform: translateY(-5%) rotate(-3deg); outline: none;
+  filter: drop-shadow(0 0 14px rgba(255,190,90,.55)) drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+.inkwell.dip { animation: dip .7s ease-in-out; }
+@keyframes dip { 30% { transform: translateY(-9%) rotate(-7deg); } 60% { transform: translateY(2%) rotate(3deg); } }
+/* the door's words on Eric's carved oak plaque */
+.doorhint { background: url(art/ui/plaque.webp) center / 100% 100% no-repeat; padding: .75em 2.3em .8em; border-radius: 0; color: #f3e2b8;
+  text-shadow: 0 1px 2px #000, 0 0 8px rgba(0,0,0,.85); }
+
+/* a phone held upright: two shelves. The four games on the upper shelf with the quill,
+   the sealed books and the Heroes ledger on the lower one beside Ouldeon */
+body.tall .shelfwrap { bottom: calc(var(--capH) + 18px + var(--spineH) * 1.5); }
+body.tall .shelfwrap.row2 { left: calc(50% + 46px); bottom: calc(var(--capH) + 14px + var(--spineH) * .24); }
+body.tall .keeper { height: calc(var(--spineH) * .62); bottom: calc(var(--capH) + 6px + var(--spineH) * .08); left: max(1vw, env(safe-area-inset-left)); }
+body.tall .alance { bottom: calc(var(--capH) + 18px + var(--spineH) * 2.45); width: 62px; }
