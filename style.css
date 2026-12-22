@@ -861,3 +861,21 @@ body.tall .jk-head p { display: none; }
 body.tall .hud { flex-direction: column; }
 body.tall:has(#bookLayer:not([hidden])) .hud { flex-direction: row; }
 body.tall:has(#bookLayer:not([hidden])) .md.juke { display: none; }
+
+/* ---------------- v0.7.6 ---------------- */
+/* the ledger's title sits in the middle of its paper label */
+.leather.painted.art-heroes .title { left: 22%; right: 23%; }
+/* Leave by the door: top left of the library; the next visit takes the runes again */
+.leave { position: fixed; z-index: 80; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); display: none;
+  align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; }
+.leave .mp { position: relative; display: block; width: clamp(40px, 6.4vmin, 56px); aspect-ratio: 1; }
+.leave b { font: 400 clamp(14px, 2vmin, 18px) 'Fell', var(--serif); color: #f0dcae; font-variant: small-caps; letter-spacing: .05em; text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity .25s; }
+.leave:hover b, .leave:focus-visible b { opacity: 1; }
+.leave:hover .mp, .leave:focus-visible .mp { filter: drop-shadow(0 0 10px rgba(255,190,90,.6)); }
+.leave:focus-visible { outline: none; }
+body:has(#room.in) .leave { display: flex; }
+body:has(#bookLayer:not([hidden])) .leave, body:has(#juke:not([hidden])) .leave { display: none; }
+body.leaving::after { content: ''; position: fixed; inset: 0; z-index: 200; background: #000; animation: fadeBlack .9s ease forwards; }
+@keyframes fadeBlack { from { opacity: 0; } to { opacity: 1; } }
+.leave b { opacity: .85; }
+body.tall .leave b { display: none; }

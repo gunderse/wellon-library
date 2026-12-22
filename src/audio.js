@@ -21,6 +21,7 @@ export function unlock() {
   musicBus = ctx.createGain(); musicBus.gain.value = prefs.music ? MUSIC : 0; musicBus.connect(master);
   sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
   voiceBus = ctx.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
+  for (const k in voiceRaw) decodeVoice(k);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ctx.suspend(); else ctx.resume();
   });
@@ -92,27 +93,45 @@ export function jukeSeek(f) { if (juke.el && juke.el.duration) juke.el.currentTi
 export const jukeState = () => ({ i: juke.i, on: juke.on, held: juke.held, t: juke.el ? juke.el.currentTime : 0, d: juke.el && isFinite(juke.el.duration) ? juke.el.duration : 0 });
 
 // Voice: plays voice/<key>.mp3 if it exists; resolves when done (or at once if there is no file).
-const voiceCache = {};
-// Voice files are fetched ahead (before any touch), so a line starts the moment it is asked for.
-// They are wired into the mixer only once sound is unlocked.
-function voiceEl(key) {
-  let a = voiceCache[key];
-  if (!a) { a = new Audio(`voice/${key}.mp3`); a.preload = 'auto'; voiceCache[key] = a; }
-  return a;
+// Voices are fetched ahead and decoded into memory, then played straight from Web Audio.
+// A phone then starts a line the instant it is asked for, with nothing left to buffer, and its end
+// is known exactly, so a caption never outlasts or cuts short its voice.
+const voiceRaw = {}, voiceBuf = {};
+let voiceNow = null;
+function fetchVoice(key) {
+  if (!voiceRaw[key]) voiceRaw[key] = fetch(`voice/${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  return voiceRaw[key];
 }
-export function preloadVoice(keys) { for (const k of keys) { const a = voiceEl(k); try { a.load(); } catch {} } }
-export function voice(key) {
+function decodeVoice(key) {
+  if (!voiceBuf[key]) voiceBuf[key] = fetchVoice(key).then((ab) => (ab && ctx ? new Promise((res) => ctx.decodeAudioData(ab.slice(0), res, () => res(null))) : null));
+  return voiceBuf[key];
+}
+export function preloadVoice(keys) { for (const k of keys) { fetchVoice(k); if (ctx) decodeVoice(k); } }
+// Resolves when the line has finished (true), or at once with false if it has no voice.
+// onStart runs the moment the sound begins, so the caption can appear with it.
+export function voice(key, onStart, waitMs = 2500) {
   return new Promise((resolve) => {
-    if (!ctx || !prefs.voice) return resolve(false);
-    const a = voiceEl(key);
-    if (!a.wired) { ctx.createMediaElementSource(a).connect(voiceBus); a.wired = true; }
-    const done = (ok) => { speaking = false; setMusicLevel(0.8); a.onended = a.onerror = null; resolve(ok); };
-    a.onended = () => done(true); a.onerror = () => done(false);
-    a.currentTime = 0;
-    a.play().then(() => { speaking = true; setMusicLevel(0.3); }).catch(() => done(false));
+    if (!ctx || !prefs.voice) { onStart && onStart(); return resolve(false); }
+    let started = false, timedOut = false;
+    const t = setTimeout(() => { timedOut = true; if (!started) { onStart && onStart(); resolve(false); } }, waitMs);
+    decodeVoice(key).then((buf) => {
+      if (timedOut) return; clearTimeout(t);
+      if (!buf) { onStart && onStart(); return resolve(false); }
+      if (ctx.state !== 'running') ctx.resume();
+      stopVoice(true);
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(voiceBus);
+      const me = { src, done: (ok) => { if (voiceNow === me) voiceNow = null; speaking = false; setMusicLevel(0.8); resolve(ok); } };
+      src.onended = () => me.done(true);
+      voiceNow = me; started = true; speaking = true; setMusicLevel(0.3);
+      src.start(ctx.currentTime + 0.03); onStart && onStart();
+    });
   });
 }
-export function stopVoice() { for (const k in voiceCache) { voiceCache[k].pause(); } speaking = false; setMusicLevel(0.6); }
+export function stopVoice(keepLevel) {
+  const v = voiceNow; voiceNow = null;
+  if (v) { v.src.onended = null; try { v.src.stop(); } catch {} v.done(false); }
+  speaking = false; if (!keepLevel) setMusicLevel(0.6);
+}
 
 export const audioPrefs = () => ({ ...prefs });
 export function toggle(which) { prefs[which] = !prefs[which]; save(); setMusicLevel(0.3); if (which === 'voice' && !prefs.voice) stopVoice(); return prefs[which]; }

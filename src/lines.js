@@ -99,7 +99,40 @@ export const LINES = {
   'talk-simonus-3': ['simonus', 'Have we met? You have a face I almost know.'],
   'talk-simonus-4': [O, 'Many faces feel that way to you, Simonus.'],
   'talk-alance-1': [O, 'He says the third shelf is his, and you are standing in his light.'],
-  'talk-alance-2': [O, 'He wants to know if you brought seeds. He always wants to know that.']
+  'talk-alance-2': [O, 'He wants to know if you brought seeds. He always wants to know that.'],
+  // More visitors, and a few small events (Claude's drafts, 22 Dec 2026)
+  'visit-gideon-3': ['gideon', 'I passed the old watchtower on my way. Someone has lit a fire in it.'],
+  'visit-gideon-4': [O, 'Then someone is cold. Let them be.'],
+  'visit-gideon-5': ['gideon', 'Is there tea?'],
+  'visit-gideon-6': [O, 'There is always tea. There is rarely a clean cup.'],
+  'visit-erwin-3': ['erwin', 'Your lantern hook is bent. I\u2019ll straighten it.'],
+  'visit-erwin-4': [O, 'It is bent the way I like it.'],
+  'visit-erwin-5': ['erwin', 'Nothing\u2019s bent the way anyone likes it.'],
+  'visit-erwin-6': ['erwin', 'Smells like rain. The forge will want more coal.'],
+  'visit-erwin-7': [O, 'The forge always wants more coal.'],
+  'visit-eryss-3': ['eryss', 'I counted the stars over Greyveil last night. One was missing.'],
+  'visit-eryss-4': [O, 'It is in my third drawer. Tell no one.'],
+  'visit-eryss-5': ['eryss', 'I brought your atlas back. It is only a little damp.'],
+  'visit-eryss-6': [O, 'Damp is how an atlas learns humility.'],
+  'visit-pike-3': ['pike', 'Anyone want a map of somewhere that doesn\u2019t exist? Very fair price.'],
+  'visit-pike-4': [O, 'Not in my library, Pike.'],
+  'visit-pike-5': ['pike', 'Fair enough. Your library isn\u2019t on any map either.'],
+  'visit-pike-6': ['pike', 'I\u2019ve borrowed a book. Temporarily. Possibly forever.'],
+  'visit-pike-7': [O, 'Then sign for it. Your real name, this time.'],
+  'visit-fox-4': ['fox', 'I came in through the door this time. You should be proud.'],
+  'visit-fox-5': [O, 'I am suspicious.'],
+  'visit-fox-6': ['fox', 'If anyone asks, I have been here all evening.'],
+  'visit-fox-7': [O, 'No one will ask, Cassius.'],
+  'visit-fox-8': ['fox', 'Someone always asks.'],
+  'visit-simonus-4': ['simonus', 'Olen sent me to fetch a book. I\u2019ve forgotten which one.'],
+  'visit-simonus-5': [O, 'Second shelf. Blue cover. It is always the blue one.'],
+  'visit-simonus-6': ['simonus', 'I wrote a new song on the road. At least, I think I did.'],
+  'visit-simonus-7': [O, 'Then sing it before it wanders off.'],
+  'idle-5': [O, 'If you hear scratching in the walls, that is Alance. Probably.'],
+  'idle-6': [O, 'I have read every book here twice. The third time is for pleasure.'],
+  'alance-back': [O, 'There he is. He went out to inspect the weather and found it lacking.'],
+  'juke-open': ['simonus', 'Pick one. I\u2019ll pretend I know how it ends.'],
+  'leave': [O, 'Off you go. The door will want the runes again.']
 };
 
 export const VISITS = [
@@ -108,19 +141,25 @@ export const VISITS = [
   ['visit-erwin-1', 'visit-erwin-2'],
   ['visit-gideon-1', 'visit-gideon-2'],
   ['visit-eryss-1', 'visit-eryss-2'],
-  ['visit-simonus-1', 'visit-simonus-2', 'visit-simonus-3']
+  ['visit-simonus-1', 'visit-simonus-2', 'visit-simonus-3'],
+  ['visit-gideon-3', 'visit-gideon-4'], ['visit-gideon-5', 'visit-gideon-6'],
+  ['visit-erwin-3', 'visit-erwin-4', 'visit-erwin-5'], ['visit-erwin-6', 'visit-erwin-7'],
+  ['visit-eryss-3', 'visit-eryss-4'], ['visit-eryss-5', 'visit-eryss-6'],
+  ['visit-pike-3', 'visit-pike-4', 'visit-pike-5'], ['visit-pike-6', 'visit-pike-7'],
+  ['visit-fox-4', 'visit-fox-5'], ['visit-fox-6', 'visit-fox-7', 'visit-fox-8'],
+  ['visit-simonus-4', 'visit-simonus-5'], ['visit-simonus-6', 'visit-simonus-7']
 ];
 
-export const IDLE = ['idle-1', 'idle-2', 'idle-3', 'idle-4'];
+export const IDLE = ['idle-1', 'idle-2', 'idle-3', 'idle-4', 'idle-5', 'idle-6'];
 
 // Talking to a hero from their page in the ledger: each press plays the next of their exchanges, shuffled
 export const TALK = {
-  gideon: [['visit-gideon-1', 'visit-gideon-2'], ['talk-gideon-1', 'talk-gideon-2'], ['talk-gideon-3', 'talk-gideon-4']],
-  ouldeon: [['idle-1'], ['idle-2'], ['idle-3'], ['idle-4']],
-  alance: [['alance'], ['talk-alance-1'], ['talk-alance-2']],
-  erwin: [['visit-erwin-1', 'visit-erwin-2'], ['talk-erwin-1', 'talk-erwin-2', 'talk-erwin-3'], ['talk-erwin-4', 'talk-erwin-5']],
-  simonus: [['visit-simonus-1', 'visit-simonus-2', 'visit-simonus-3'], ['talk-simonus-1', 'talk-simonus-2'], ['talk-simonus-3', 'talk-simonus-4']],
-  eryss: [['visit-eryss-1', 'visit-eryss-2'], ['talk-eryss-1', 'talk-eryss-2'], ['talk-eryss-3', 'talk-eryss-4']],
-  pike: [['visit-pike-1', 'visit-pike-2'], ['talk-pike-1', 'talk-pike-2'], ['talk-pike-3', 'talk-pike-4']],
-  fox: [['visit-fox-1', 'visit-fox-2', 'visit-fox-3'], ['talk-fox-1', 'talk-fox-2'], ['talk-fox-3', 'talk-fox-4']]
+  gideon: [['visit-gideon-1', 'visit-gideon-2'], ['talk-gideon-1', 'talk-gideon-2'], ['talk-gideon-3', 'talk-gideon-4'], ['visit-gideon-3', 'visit-gideon-4'], ['visit-gideon-5', 'visit-gideon-6']],
+  ouldeon: [['idle-1'], ['idle-2'], ['idle-3'], ['idle-4'], ['idle-5'], ['idle-6']],
+  alance: [['alance'], ['talk-alance-1'], ['talk-alance-2'], ['alance-back']],
+  erwin: [['visit-erwin-1', 'visit-erwin-2'], ['talk-erwin-1', 'talk-erwin-2', 'talk-erwin-3'], ['talk-erwin-4', 'talk-erwin-5'], ['visit-erwin-3', 'visit-erwin-4', 'visit-erwin-5'], ['visit-erwin-6', 'visit-erwin-7']],
+  simonus: [['visit-simonus-1', 'visit-simonus-2', 'visit-simonus-3'], ['talk-simonus-1', 'talk-simonus-2'], ['talk-simonus-3', 'talk-simonus-4'], ['visit-simonus-4', 'visit-simonus-5'], ['visit-simonus-6', 'visit-simonus-7']],
+  eryss: [['visit-eryss-1', 'visit-eryss-2'], ['talk-eryss-1', 'talk-eryss-2'], ['talk-eryss-3', 'talk-eryss-4'], ['visit-eryss-3', 'visit-eryss-4'], ['visit-eryss-5', 'visit-eryss-6']],
+  pike: [['visit-pike-1', 'visit-pike-2'], ['talk-pike-1', 'talk-pike-2'], ['talk-pike-3', 'talk-pike-4'], ['visit-pike-3', 'visit-pike-4', 'visit-pike-5'], ['visit-pike-6', 'visit-pike-7']],
+  fox: [['visit-fox-1', 'visit-fox-2', 'visit-fox-3'], ['talk-fox-1', 'talk-fox-2'], ['talk-fox-3', 'talk-fox-4'], ['visit-fox-4', 'visit-fox-5'], ['visit-fox-6', 'visit-fox-7', 'visit-fox-8']]
 };

@@ -129,3 +129,12 @@ the traits are Claude's drafts.
 - Every hero's page I has a Speak with button. Each press plays the next of that hero's exchanges, shuffled. 27 new talk lines are in the kit script; until they're recorded they show as captions only.
 - Hero sheets play their whole theme. Pike's is now Pike's Half-Inch (the old cut of The Heist began almost silent). Alance has no theme yet.
 - On an upright phone the three medallions stand in a column beside the title.
+
+## v0.7.6 (22 Dec)
+
+- Coming back: someone who has knocked rightly stays let in on that device. One touch on the door knocks, and it opens straight to Ouldeon's greeting. A touch while the runes are still waking is kept, not lost.
+- Leave by the door: a medallion at the top left of the library. It forgets this device's knock, so coming back takes the runes again.
+- Voices are fetched and decoded ahead and played straight from Web Audio, so on phones a line starts the moment it is called and its caption ends with it.
+- The Heroes ledger's title sits in the middle of its label, larger; The Adventure Begins and Solitary Warden are set on more lines so their titles are larger. The painted spines' dark cut-out edges are softened.
+- Eric's 27 talk lines are in, so every hero's Speak with button is voiced.
+- 32 new lines (more visits, two idle lines, Alance coming back, the jukebox, leaving) are written and in the kit script, waiting to be recorded; until then they show as captions. Alance's name is now spelled "Al Lance" in the voice script.

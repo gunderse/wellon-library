@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.5';
+export const VERSION = '0.7.6';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -45,9 +45,8 @@ async function speak(keys, hold) {
   for (const key of [].concat(keys)) {
     const line = LINES[key]; if (!line) continue;
     if (token !== speechToken) return false;
-    showCaption(line[0], line[1]);
-    const start = Date.now();
-    const voiced = await A.voice(key);
+    let start = Date.now();
+    const voiced = await A.voice(key, () => { if (token === speechToken) { showCaption(line[0], line[1]); start = Date.now(); } });
     if (token !== speechToken) return false;
     const words = line[1].split(/\s+/).length;
     const minMs = voiced ? 700 : Math.max(2600, words * 380);
@@ -83,7 +82,7 @@ function buildDoor() {
 }
 let doorReady = false;
 async function wakeDoor() {
-  A.preloadVoice(visited ? ['door-ask-return', 'door-return', 'welcome-return', 'welcome-night', 'welcome-morning', 'return-from-game'] : ['door-ask', 'door-first', 'welcome-first']);
+  A.preloadVoice(visited ? ['welcome-return', 'leave', 'door-ask-return', 'door-return', 'welcome-return', 'welcome-night', 'welcome-morning', 'return-from-game'] : ['door-ask', 'door-first', 'welcome-first']);
   // Light the knots as the room's art loads (at least a short, steady sequence).
   const urls = ['art/lib/room.webp', 'art/lib/rune-0.webp', 'art/lib/rune-halo.webp', 'art/portraits/ouldeon.webp', 'art/ui/ui-ring-gold.webp', ...BOOKS.filter((b) => b.plate).map((b) => b.plate)];
   let loaded = 0; const total = urls.length;
@@ -95,9 +94,10 @@ async function wakeDoor() {
   }
   doorReady = true; $('#door').classList.add('ready');
   if (gate.setting) { $('#doorHint').textContent = 'Touch three runes for the new knock'; armKnots(); return; }
-  if (!gate.locked) { $('#doorHint').textContent = 'Touch the door'; return; }
+  if (!gate.locked) { $('#doorHint').textContent = 'Touch the door'; if (earlyTap) { earlyTap = false; enter(); } return; }
   // Sound can only start after a touch, so the door waits for one before Ouldeon speaks
   $('#doorHint').textContent = 'Touch the door';
+  if (earlyTap) { earlyTap = false; wakeGate(); }
 }
 // The first touch of a locked door: a knock (on a return visit), a breath, then Ouldeon asks for the runes
 async function wakeGate() {
@@ -114,7 +114,9 @@ async function wakeGate() {
 const params = new URLSearchParams(location.search);
 const gate = {
   setting: params.has('knock'),
-  locked: !!(LOCK && LOCK.hash) && sessionStorage.getItem('lib-open') !== (LOCK && LOCK.hash.slice(0, 12)),
+  // someone who has knocked rightly on this device stays let in until they leave by the door
+  locked: !!(LOCK && LOCK.hash) && localStorage.getItem('lib-open') !== (LOCK && LOCK.hash.slice(0, 12)),
+  through: !!(LOCK && LOCK.hash) && localStorage.getItem('lib-open') === (LOCK && LOCK.hash.slice(0, 12)),
   seq: [], busy: false, wrong: 0, first: null, awake: false
 };
 function armKnots() {
@@ -123,7 +125,8 @@ function armKnots() {
 }
 function pips() { $('#pips').querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('on', i < gate.seq.length)); }
 async function tapKnot(i) {
-  if (!doorReady || state.inRoom || gate.busy || !(gate.locked || gate.setting)) { if (!gate.locked && !gate.setting) enter(); return; }
+  if (!doorReady) { doorTap(); return; }
+  if (state.inRoom || gate.busy || !(gate.locked || gate.setting)) { if (!gate.locked && !gate.setting) enter(); return; }
   if (gate.locked && !gate.setting && !gate.awake) { wakeGate(); return; }
   A.unlock(); A.sfx.knot(i);
   const k = knots[i]; k.classList.remove('struck'); void k.getBBox(); k.classList.add('struck');
@@ -134,7 +137,7 @@ async function tapKnot(i) {
   const [ok] = await Promise.all([checkKnock(seq, LOCK).catch(() => false), wait(reduced ? 0 : 700)]);
   $('#pips').classList.remove('listen');
   if (ok) {
-    sessionStorage.setItem('lib-open', LOCK.hash.slice(0, 12)); gate.locked = false;
+    localStorage.setItem('lib-open', LOCK.hash.slice(0, 12)); gate.locked = false;
     seq.forEach((n, j) => setTimeout(() => knots[n].classList.add('chosen'), j * 160));
     await wait(reduced ? 0 : 600); enter(); return;
   }
@@ -165,48 +168,62 @@ const t0 = Date.now();
 async function enter() {
   if (!doorReady || state.inRoom || gate.locked || gate.setting) return;
   state.inRoom = true;
-  A.unlock(); A.sfx.door(); A.playBed('music/door.mp3', { once: true });
+  A.unlock();
+  const back = sessionStorage.getItem('lib-left'); sessionStorage.removeItem('lib-left');
+  const h = new Date().getHours();
+  const welcome = back ? 'return-from-game' : !visited ? 'welcome-first' : (h >= 22 || h < 5) ? 'welcome-night' : (h >= 5 && h < 11) ? 'welcome-morning' : 'welcome-return';
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const toBook = hash && (hash === 'heroes' || BOOKS.some((b) => b.id === hash && b.status === 'published'));
+  // Already let in on this device: one touch knocks, and the door opens straight to Ouldeon's greeting
+  if (gate.through) { A.sfx.knock(); $('#doorHint').textContent = '\u00a0'; await wait(reduced ? 150 : 800); }
+  A.sfx.door(); A.playBed('music/door.mp3', { once: true });
   setTimeout(() => A.playBed('music/ouldeon.mp3'), reduced ? 200 : 5200);
-  say(visited ? 'door-return' : 'door-first');
+  if (!gate.through) say(visited ? 'door-return' : 'door-first');
   $('#door').classList.add('opening');
-  await wait(reduced ? 150 : 1700);
+  await wait(reduced ? 150 : gate.through ? 1100 : 1700);
   $('#room').hidden = false; requestAnimationFrame(() => $('#room').classList.add('in'));
   $('#door').classList.add('gone');
   drawBackShelves(); layout();
+  if (gate.through && !toBook) say(welcome); // greeted as the room comes into view
   await wait(reduced ? 100 : 2600);
   $('#door').hidden = true;
   localStorage.setItem('lib-visited', '1');
-  const back = sessionStorage.getItem('lib-left');
-  const h = new Date().getHours();
-  const welcome = back ? 'return-from-game' : !visited ? 'welcome-first' : (h >= 22 || h < 5) ? 'welcome-night' : (h >= 5 && h < 11) ? 'welcome-morning' : 'welcome-return';
-  sessionStorage.removeItem('lib-left');
-  const hash = decodeURIComponent(location.hash.slice(1));
-  if (hash && (hash === 'heroes' || BOOKS.some((b) => b.id === hash && b.status === 'published'))) openBook(hash);
-  else say(welcome);
+  if (toBook) openBook(hash);
+  else if (!gate.through) say(welcome);
   state.lastActivity = Date.now();
   const q = new URLSearchParams(location.search);
   if (q.has('visit')) setTimeout(() => visitNow(q.get('visit')), reduced ? 500 : 4500);
-  setTimeout(() => A.preloadVoice([...VISITS.flat(), ...IDLE.flat(), 'alance', 'stair', 'book-close']), 3000);
+  setTimeout(() => A.preloadVoice([...VISITS.flat(), ...IDLE.flat(), ...Object.values(TALK).flat(2), 'alance', 'stair', 'book-close', 'leave', 'juke-open']), 3000);
 }
 
 // ---------------- The room ----------------
 const SPINE = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'adventure-begins': 'sealed', untitled: 'untitled', heroes: 'heroes' };
 // Where each painted spine leaves room for its title: [top, bottom] as fractions of the spine's height
-const TITLE_ROOM = { dtr: [0.16, 0.7], sw: [0.12, 0.7], bow: [0.14, 0.72], roads: [0.13, 0.7], sealed: [0.05, 0.47], untitled: [0.06, 0.5], heroes: [0.31, 0.665] };
+const TITLE_ROOM = { dtr: [0.16, 0.7], sw: [0.12, 0.7], bow: [0.14, 0.72], roads: [0.13, 0.7], sealed: [0.04, 0.53], untitled: [0.06, 0.5], heroes: [0.31, 0.67] };
 function spineMarkup(b) {
   const L = b.leather; const k = SPINE[b.id]; const [t, bt] = TITLE_ROOM[k];
   // the title is sized so it sits inside its room with a clear margin at each end
   const lines = splitTitle(b.title); const longest = Math.max(...lines.map((l) => l.length));
-  const fs = Math.min(0.066, ((bt - t) * 0.86) / (longest * 0.62 + 2.2)).toFixed(4);
+  const plate = k === 'heroes' ? 0.4 : 2.2; // the ledger's title is inked straight on its paper label, with no leather plate around it
+  const fs = Math.min(0.066, ((bt - t) * 0.86) / (longest * 0.62 + plate)).toFixed(4);
   return `<span class="leather painted art-${k}" style="--base:${L.base};--dark:${L.dark};--band:${L.band};--tool:${L.tool};--ink:${L.ink};--t:${t * 100}%;--b:${(1 - bt) * 100}%;--fs2:${fs};background-image:url(art/lib/spine-${k}.webp)">
     ${k === 'untitled' ? '' : `<span class="title"><i><b>${lines.join('<br>')}</b></i></span>`}</span>`;
 }
-// A long title is set on two lines, broken at the space nearest the middle
+// A long title is set on two lines, broken at the space nearest the middle; a very long one on three
 function splitTitle(t) {
-  if (t.length <= 15) return [t];
-  const mid = t.length / 2; let best = -1;
-  for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
-  return best < 0 ? [t] : [t.slice(0, best), t.slice(best + 1)];
+  if (t.length <= 10) return [t];
+  const split2 = (x) => { const mid = x.length / 2; let best = -1;
+    for (let i = 0; i < x.length; i++) if (x[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+    return best < 0 ? [x] : [x.slice(0, best), x.slice(best + 1)]; };
+  const two = split2(t);
+  if (Math.max(...two.map((l) => l.length)) <= 12) return two;
+  const w = t.split(' '); if (w.length < 3) return two;
+  let best = two, bestLen = Math.max(...two.map((l) => l.length));
+  for (let i = 1; i < w.length - 1; i++) for (let j = i + 1; j < w.length; j++) {
+    const three = [w.slice(0, i).join(' '), w.slice(i, j).join(' '), w.slice(j).join(' ')];
+    const m = Math.max(...three.map((l) => l.length)); if (m < bestLen) { best = three; bestLen = m; }
+  }
+  return best;
 }
 function buildShelf() {
   const shelf = $('#books');
@@ -721,8 +738,22 @@ function jukeShow() {
   j.querySelector('.jk-fill').style.width = `${d ? (st.t / d) * 100 : 0}%`;
   j.querySelector('.jk-time').textContent = `${mmss(st.t)} / ${mmss(d)}`;
 }
-function openJuke() { activity(); A.unlock(); A.sfx.page(); $('#juke').hidden = false; jukeShow(); requestAnimationFrame(() => $('#juke').classList.add('in')); $('#juke .jk-close').focus(); }
+function openJuke() { activity(); A.unlock(); A.sfx.page(); if (!jukeGreeted) { jukeGreeted = true; say('juke-open', { chatter: true }); } $('#juke').hidden = false; jukeShow(); requestAnimationFrame(() => $('#juke').classList.add('in')); $('#juke .jk-close').focus(); }
 function closeJuke() { const j = $('#juke'); j.classList.remove('in'); setTimeout(() => { j.hidden = true; }, 250); $('#btnJuke').focus(); }
+// Leaving by the door: the library forgets this device's knock, so coming back takes the runes again
+async function leave() {
+  if (!state.inRoom || state.leaving) return; state.leaving = true;
+  activity(); A.unlock(); quiet(); if (state.open) closeBook();
+  localStorage.removeItem('lib-open'); sessionStorage.removeItem('lib-open');
+  A.jukeStop(); A.sfx.door();
+  const said = say('leave');
+  await Promise.race([said, wait(4200)]);
+  document.body.classList.add('leaving');
+  await wait(reduced ? 100 : 900);
+  location.replace(location.pathname);
+}
+$('#btnLeave').addEventListener('click', leave);
+let jukeGreeted = false;
 $('#btnJuke').addEventListener('click', () => ($('#juke').hidden ? openJuke() : closeJuke()));
 $('#btnVoice').addEventListener('click', () => { A.unlock(); A.toggle('voice'); hud(); });
 $('#ouldeon').addEventListener('click', () => { activity(); A.unlock(); say(idleLine()); });
@@ -733,7 +764,10 @@ function alanceFly() {
   A.unlock(); A.sfx.slide(); a.classList.add('flying'); setTimeout(() => a.classList.remove('flying'), reduced ? 300 : 2600);
 }
 $('#alance').addEventListener('click', () => { activity(); const was = $('#alance').classList.contains('flying'); alanceFly(); if (!was && state.inRoom && !state.open) say('alance'); });
-$('#door').addEventListener('click', () => { if (doorReady && gate.locked && !gate.setting && !gate.awake) wakeGate(); else enter(); });
+// A touch before the runes have woken unlocks sound at once and is kept, then acted on when the door is ready
+let earlyTap = false;
+function doorTap() { if (!doorReady) { A.unlock(); earlyTap = true; return; } if (gate.locked && !gate.setting && !gate.awake) wakeGate(); else enter(); }
+$('#door').addEventListener('click', doorTap);
 cap.addEventListener('click', quiet);
 
 let installEvt = null;
