@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.6';
+export const VERSION = '0.7.7';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -72,15 +72,37 @@ function buildDoor() {
     // Eric's painted roundel twice: a dimmed copy at rest, and the full copy that lights over it
     k.innerHTML = `<circle class="hit" r="44"/><image class="glow" href="art/lib/rune-halo.webp" x="-47" y="-47" width="94" height="94"/><image class="rdim" href="art/lib/rune-${i}.webp" x="-37" y="-37" width="74" height="74"/><image class="core" href="art/lib/rune-${i}.webp" x="-37" y="-37" width="74" height="74"/><title>${name}</title>`;
     k.dataset.i = i; k.setAttribute('aria-label', `Rune of ${name}`);
-    k.addEventListener('click', (e) => { e.stopPropagation(); tapKnot(i); });
+    let hold = 0, held = false;
+    k.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showTip(i); });
+    k.addEventListener('pointerleave', (e) => { clearTimeout(hold); hideTip(e.pointerType === 'mouse' ? 0 : 1200); });
+    k.addEventListener('pointerdown', (e) => { held = false; if (e.pointerType !== 'mouse') hold = setTimeout(() => { held = true; showTip(i); }, 420); });
+    k.addEventListener('pointerup', (e) => { clearTimeout(hold); if (held) hideTip(1400); });
+    k.addEventListener('contextmenu', (e) => e.preventDefault());
+    k.addEventListener('click', (e) => { e.stopPropagation(); if (held) { held = false; return; } tapKnot(i); });
     g.appendChild(k); knots.push(k);
   }
   // Three ember sockets below the ring count the taps of a knock
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.setAttribute('id', 'pips'); p.setAttribute('class', 'pips');
   p.innerHTML = [-52, 0, 52].map((dx) => `<g class="pip" transform="translate(${cx + dx} ${cy + ry + 118})"><circle class="pglow" r="30"/><image class="pempty" href="art/lib/socket.webp" x="-21" y="-21" width="42" height="42"/><image class="plit" href="art/lib/socket-lit.webp" x="-21" y="-21" width="42" height="42"/></g>`).join('');
   g.parentNode.appendChild(p);
+  const tip = document.createElementNS('http://www.w3.org/2000/svg', 'g'); tip.setAttribute('id', 'runeTip'); tip.setAttribute('class', 'runetip');
+  tip.innerHTML = '<rect x="-80" y="-32" width="160" height="54" rx="27"/><text x="0" y="9"></text>';
+  g.parentNode.appendChild(tip);
 }
 let doorReady = false;
+// Phones have no hover, so there a rune shows its feeling while it is held; a short tap still knocks
+const TOUCH = matchMedia('(hover: none)').matches;
+const KNOCK_HINT = TOUCH ? 'Three runes, in their order. Hold one to read it.' : 'Touch three runes, in their order';
+let tipTimer = 0;
+function showTip(i) {
+  const tip = $('#runeTip'); if (!tip) return; clearTimeout(tipTimer);
+  const k = knots[i]; const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(k.getAttribute('transform'));
+  const x = +m[1], y = +m[2]; tip.querySelector('text').textContent = RUNES[i][0];
+  tip.setAttribute('transform', `translate(${x} ${y - 66})`); tip.classList.add('on');
+  const w = tip.querySelector('text').getComputedTextLength() + 34; const r = tip.querySelector('rect');
+  r.setAttribute('x', -w / 2); r.setAttribute('width', w);
+}
+function hideTip(after = 0) { clearTimeout(tipTimer); tipTimer = setTimeout(() => $('#runeTip')?.classList.remove('on'), after); }
 async function wakeDoor() {
   A.preloadVoice(visited ? ['welcome-return', 'leave', 'door-ask-return', 'door-return', 'welcome-return', 'welcome-night', 'welcome-morning', 'return-from-game'] : ['door-ask', 'door-first', 'welcome-first']);
   // Light the knots as the room's art loads (at least a short, steady sequence).
@@ -102,9 +124,9 @@ async function wakeDoor() {
 // The first touch of a locked door: a knock (on a return visit), a breath, then Ouldeon asks for the runes
 async function wakeGate() {
   if (gate.awake) return; gate.awake = true; A.unlock();
-  $('#doorHint').textContent = '\u00a0';
+  $('#doorHint').textContent = '';
   if (visited) { A.sfx.knock(); await wait(reduced ? 200 : 1100); } else await wait(150);
-  $('#doorHint').textContent = 'Touch three runes, in their order'; armKnots();
+  $('#doorHint').textContent = KNOCK_HINT; armKnots();
   say(visited ? 'door-ask-return' : 'door-ask');
 }
 
@@ -146,7 +168,7 @@ async function tapKnot(i) {
   await wait(450); gate.seq = []; pips();
   if (gate.wrong % 3 === 0) {
     say('door-rest'); $('#door').classList.add('resting'); $('#doorHint').textContent = 'The oak is thinking\u2026';
-    await wait(9000); $('#door').classList.remove('resting'); $('#doorHint').textContent = 'Touch three runes, in their order';
+    await wait(9000); $('#door').classList.remove('resting'); $('#doorHint').textContent = KNOCK_HINT;
   } else say(gate.wrong % 3 === 1 ? 'door-wrong-1' : 'door-wrong-2');
   gate.busy = false;
 }
@@ -175,7 +197,7 @@ async function enter() {
   const hash = decodeURIComponent(location.hash.slice(1));
   const toBook = hash && (hash === 'heroes' || BOOKS.some((b) => b.id === hash && b.status === 'published'));
   // Already let in on this device: one touch knocks, and the door opens straight to Ouldeon's greeting
-  if (gate.through) { A.sfx.knock(); $('#doorHint').textContent = '\u00a0'; await wait(reduced ? 150 : 800); }
+  if (gate.through) { A.sfx.knock(); $('#doorHint').textContent = ''; await wait(reduced ? 150 : 800); }
   A.sfx.door(); A.playBed('music/door.mp3', { once: true });
   setTimeout(() => A.playBed('music/ouldeon.mp3'), reduced ? 200 : 5200);
   if (!gate.through) say(visited ? 'door-return' : 'door-first');

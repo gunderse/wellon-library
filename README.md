@@ -138,3 +138,10 @@ the traits are Claude's drafts.
 - The Heroes ledger's title sits in the middle of its label, larger; The Adventure Begins and Solitary Warden are set on more lines so their titles are larger. The painted spines' dark cut-out edges are softened.
 - Eric's 27 talk lines are in, so every hero's Speak with button is voiced.
 - 32 new lines (more visits, two idle lines, Alance coming back, the jukebox, leaving) are written and in the kit script, waiting to be recorded; until then they show as captions. Alance's name is now spelled "Al Lance" in the voice script.
+
+## v0.7.7 (22 Dec)
+
+- Each rune shows its feeling on a small label: on hover with a mouse, and on a phone while the rune is held (a short tap still knocks). The door's words on a phone say so.
+- The door's plaque hides when it has no words on it, so no empty plaque shows between a touch and Ouldeon's first line.
+- On an upright phone the caption is tall enough for three full lines.
+- Eric's 34 new recordings are in: more visits, Ouldeon's new idle lines, Alance coming back, the jukebox, leaving, and Alance's name said as "Al Lance".
