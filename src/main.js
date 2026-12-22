@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.8';
+export const VERSION = '0.7.9';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -86,7 +86,7 @@ function buildDoor() {
   p.innerHTML = [-52, 0, 52].map((dx) => `<g class="pip" transform="translate(${cx + dx} ${cy + ry + 118})"><circle class="pglow" r="30"/><image class="pempty" href="art/lib/socket.webp" x="-21" y="-21" width="42" height="42"/><image class="plit" href="art/lib/socket-lit.webp" x="-21" y="-21" width="42" height="42"/></g>`).join('');
   g.parentNode.appendChild(p);
   const tip = document.createElementNS('http://www.w3.org/2000/svg', 'g'); tip.setAttribute('id', 'runeTip'); tip.setAttribute('class', 'runetip');
-  tip.innerHTML = '<rect x="-80" y="-32" width="160" height="54" rx="27"/><text x="0" y="9"></text>';
+  tip.innerHTML = '<image href="art/ui/rune-label.webp" x="-115" y="-37" width="230" height="67" preserveAspectRatio="none"/><text x="0" y="10"></text>';
   g.parentNode.appendChild(tip);
 }
 let doorReady = false;
@@ -99,7 +99,7 @@ function showTip(i) {
   const k = knots[i]; const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(k.getAttribute('transform'));
   const x = +m[1], y = +m[2]; tip.querySelector('text').textContent = RUNES[i][0];
   tip.setAttribute('transform', `translate(${x} ${y - 66})`); tip.classList.add('on');
-  const w = tip.querySelector('text').getComputedTextLength() + 34; const r = tip.querySelector('rect');
+  const w = Math.max(230, tip.querySelector('text').getComputedTextLength() + 70); const r = tip.querySelector('image');
   r.setAttribute('x', -w / 2); r.setAttribute('width', w);
 }
 function hideTip(after = 0) { clearTimeout(tipTimer); tipTimer = setTimeout(() => $('#runeTip')?.classList.remove('on'), after); }
@@ -770,7 +770,7 @@ function buildJuke() {
     <ol class="jk-list">${TRACKS.map(([, t, who, img, d], i) => `<li><button class="jk-row" data-i="${i}">
       <span class="jk-th">${img ? `<img src="${img}" alt="">` : '<i>\u266A</i>'}</span><b>${esc(t)}</b><em>${who ? `${esc(who)}\u2019s theme` : '&nbsp;'}</em><span class="jk-d">${mmss(d)}</span></button></li>`).join('')}</ol>
     <footer class="jk-now"><div class="jk-title"><b>Nothing playing</b><span>The room\u2019s own music plays</span></div>
-      <div class="jk-ctl"><button class="jk-prev" aria-label="Previous song">\u23EE</button><button class="jk-play" aria-label="Play">\u25B6</button><button class="jk-next" aria-label="Next song">\u23ED</button></div>
+      <div class="jk-ctl"><button class="jk-prev" aria-label="Previous song"></button><button class="jk-play" aria-label="Play"></button><button class="jk-next" aria-label="Next song"></button></div>
       <div class="jk-bar" role="slider" aria-label="Position in the song" tabindex="0"><span class="jk-fill"></span></div><span class="jk-time">0:00 / 0:00</span></footer></div>`;
   A.jukeSetup(TRACKS.map(([f]) => `music/juke/${f}.mp3`), jukeShow);
   j.addEventListener('click', (e) => {
@@ -789,7 +789,7 @@ function jukeShow() {
   const tr = TRACKS[st.i];
   j.querySelector('.jk-title b').textContent = st.on && tr ? tr[1] : 'Nothing playing';
   j.querySelector('.jk-title span').textContent = st.on && tr ? (st.held ? 'Waiting while a book\u2019s music plays' : tr[2] ? `${tr[2]}\u2019s theme` : 'Music of Wellon') : 'The room\u2019s own music plays';
-  j.querySelector('.jk-play').textContent = st.on ? '\u23F8' : '\u25B6'; j.querySelector('.jk-play').setAttribute('aria-label', st.on ? 'Stop' : 'Play');
+  j.querySelector('.jk-play').classList.toggle('on', st.on); j.querySelector('.jk-play').setAttribute('aria-label', st.on ? 'Stop' : 'Play');
   const d = st.d || (tr ? tr[4] : 0);
   j.querySelector('.jk-fill').style.width = `${d ? (st.t / d) * 100 : 0}%`;
   j.querySelector('.jk-time').textContent = `${mmss(st.t)} / ${mmss(d)}`;

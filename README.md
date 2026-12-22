@@ -154,3 +154,6 @@ the traits are Claude's drafts.
 - Opening or closing a book replaces whatever Ouldeon was saying, so the caption matches what's on screen.
 - The Keep (install) button wears the painted gold plate and steps aside while a book or the jukebox is open.
 - Kit prompt Library 11 (painted jukebox and Leave medallions, rune label, jukebox buttons) is ready to generate.
+
+## v0.7.9 (22 Dec)
+- Painted pieces from kit sheet Library 11: the jukebox medallion (a music box), the Leave medallion (an open door), the leather label that names a held rune, and brass previous, play, pause and next buttons in the jukebox.
