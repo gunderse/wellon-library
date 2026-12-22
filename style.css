@@ -891,3 +891,23 @@ body.tall .leave b { display: none; }
 .doorhint:empty { opacity: 0 !important; animation: none !important; }
 /* on an upright phone the caption is tall enough for three full lines */
 body.tall { --capH: 108px; }
+
+/* ---------------- v0.7.8 ---------------- */
+/* fresh ink: a game published again since this device last opened its book glows softly on the shelf */
+.spine.fresh { animation: freshInk 2.8s ease-in-out infinite; }
+@keyframes freshInk {
+  0%, 100% { filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)) drop-shadow(0 0 4px rgba(255,214,120,.35)); }
+  50% { filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,214,120,.9)) drop-shadow(0 0 34px rgba(255,180,80,.45)); }
+}
+.spine.fresh::before { content: ''; display: block !important; position: absolute; left: 50%; top: -6%; width: 22%; aspect-ratio: 1; transform: translateX(-50%);
+  border-radius: 50% 50% 50% 0; rotate: -45deg; background: radial-gradient(circle at 35% 35%, #4a6fa8, #0f1c33 70%); box-shadow: 0 0 10px rgba(120,170,255,.7);
+  animation: inkDrop 2.8s ease-in-out infinite; z-index: 3; }
+@keyframes inkDrop { 0%, 100% { opacity: .55; translate: 0 0; } 50% { opacity: 1; translate: 0 -3px; } }
+.spine.fresh:hover { animation: none; }
+/* the Keep button (install the library) wears the same painted gold plate as the other buttons, and steps aside while a book is open */
+.md.install { width: auto; aspect-ratio: auto; height: clamp(40px, 6.4vmin, 56px); padding: 0 1.3em; border: 0; border-radius: 0; cursor: pointer;
+  background: url(art/ui/ui-btn-gold.webp) center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.55));
+  font: 400 clamp(15px, 2.1vmin, 19px) 'Fell', var(--serif); color: #3a2208; letter-spacing: .04em; font-variant: small-caps; }
+.md.install:hover, .md.install:focus-visible { filter: drop-shadow(0 0 10px rgba(255,200,90,.7)) drop-shadow(0 2px 4px rgba(0,0,0,.55)); outline: none; }
+body:has(#bookLayer:not([hidden])) .md.install, body:has(#juke:not([hidden])) .md.install { display: none; }
+body.tall:has(#juke:not([hidden])) .hud { flex-direction: row; }

@@ -145,3 +145,12 @@ the traits are Claude's drafts.
 - The door's plaque hides when it has no words on it, so no empty plaque shows between a touch and Ouldeon's first line.
 - On an upright phone the caption is tall enough for three full lines.
 - Eric's 34 new recordings are in: more visits, Ouldeon's new idle lines, Alance coming back, the jukebox, leaving, and Alance's name said as "Al Lance".
+
+## v0.7.8 (22 Dec)
+
+- Alance's theme is Eric's Alance Takes Flight, on his hero sheet and in the jukebox (15 tracks now).
+- Fresh ink: when a game has been published again since this device last opened its book, the book glows on the shelf with a drop of ink above it, and Ouldeon remarks on it. Opening the book clears it. The library reads each game's Last-Modified date; the first visit only notes them. `?ink=<book id>` shows the glow for checking.
+- The cover only swings open once its painting has loaded, and is always gone a moment after, so a cover's title can never float over the pages.
+- Opening or closing a book replaces whatever Ouldeon was saying, so the caption matches what's on screen.
+- The Keep (install) button wears the painted gold plate and steps aside while a book or the jukebox is open.
+- Kit prompt Library 11 (painted jukebox and Leave medallions, rune label, jukebox buttons) is ready to generate.

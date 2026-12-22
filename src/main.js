@@ -8,11 +8,11 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.7';
+export const VERSION = '0.7.8';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
-const state = { inRoom: false, open: null, page: 0, trail: [], lastActivity: Date.now(), opens: {} };
+const state = { ink: {}, inRoom: false, open: null, page: 0, trail: [], lastActivity: Date.now(), opens: {} };
 
 // ---------------- Captions and speech ----------------
 let speechToken = 0;
@@ -215,6 +215,8 @@ async function enter() {
   state.lastActivity = Date.now();
   const q = new URLSearchParams(location.search);
   if (q.has('visit')) setTimeout(() => visitNow(q.get('visit')), reduced ? 500 : 4500);
+  setTimeout(checkInk, reduced ? 300 : 2500);
+  for (const c of Object.values(COVER)) { const im = new Image(); im.src = `art/lib/cover-${c}.webp`; }
   setTimeout(() => A.preloadVoice([...VISITS.flat(), ...IDLE.flat(), ...Object.values(TALK).flat(2), 'alance', 'stair', 'book-close', 'leave', 'juke-open']), 3000);
 }
 
@@ -504,10 +506,38 @@ function heroSong(p) {
   if (src === state.song) return; state.song = src;
   if (src) A.playPreview(src, h.theme[2] || 0); else A.stopPreview();
 }
+// ---------------- Fresh ink ----------------
+// When a game has been published again since this device last opened its book, the book glows on the
+// shelf and Ouldeon remarks on it. The game's own page says when it last changed (its Last-Modified date).
+const inkKey = (id) => `lib-ink-${id}`;
+async function inkMark(b) {
+  try {
+    const r = await fetch(b.url, { method: 'HEAD', cache: 'no-store' });
+    return r.ok ? r.headers.get('last-modified') || r.headers.get('etag') : null;
+  } catch { return null; }
+}
+async function checkInk() {
+  const force = new URLSearchParams(location.search).get('ink');
+  const marks = await Promise.all(BOOKS.filter((b) => b.status === 'published' && b.url).map(async (b) => [b, await inkMark(b)]));
+  let fresh = 0;
+  for (const [b, m] of marks) {
+    const seen = localStorage.getItem(inkKey(b.id));
+    if (force === b.id && !m) { $(`.spine[data-id="${b.id}"]`)?.classList.add('fresh'); fresh++; continue; } // ?ink=<book> shows the glow, for checking
+    if (!m) continue;
+    state.ink[b.id] = m;
+    if (force === b.id || (seen && seen !== m)) { $(`.spine[data-id="${b.id}"]`)?.classList.add('fresh'); fresh++; }
+    else if (!seen) localStorage.setItem(inkKey(b.id), m); // first visit: note today's ink quietly
+  }
+  if (fresh && state.inRoom && !state.open) say('book-new-ink');
+}
+function inkRead(id) {
+  const el = $(`.spine[data-id="${id}"]`); if (!el || !el.classList.contains('fresh')) return;
+  el.classList.remove('fresh'); if (state.ink[id]) localStorage.setItem(inkKey(id), state.ink[id]);
+}
 function openBook(id) {
   const b = id === 'heroes' ? HERO_BOOK : BOOKS.find((x) => x.id === id); if (!b || b.status !== 'published') return;
   activity(); A.unlock();
-  state.open = b; state.page = 0; state.trail = []; pose('point');
+  state.open = b; state.page = 0; state.trail = []; pose('point'); inkRead(id);
   const spine = $(`.spine[data-id="${id}"]`); spine && spine.classList.add('out');
   const layer = $('#bookLayer'); layer.hidden = false;
   layer.innerHTML = `<div id="book" class="book ${b.kind || ''}" role="dialog" aria-modal="true" aria-label="${esc(b.title)}">${bookMarkup(b)}</div>`;
@@ -519,11 +549,14 @@ function openBook(id) {
   // A book with a painted cover arrives closed, then its cover swings open
   const still = reduced || document.body.classList.contains('still');
   const flip = book.querySelector('.coverflip');
-  if (flip && !still) {
+  // The cover only swings open once its painting is ready; otherwise the book simply opens, so a cover's
+  // title never floats over the pages. Whatever happens, the cover is gone a moment after the swing.
+  const coverReady = flip && flip.querySelector('img').complete && flip.querySelector('img').naturalWidth > 0;
+  if (flip && !still && coverReady) {
     book.classList.add('closed');
-    const done = () => { book.classList.remove('closed'); flip.remove(); };
+    const done = () => { if (!flip.isConnected) return; book.classList.remove('closed'); flip.remove(); };
     flip.addEventListener('animationend', (e) => { if (e.animationName === 'coverGone') done(); });
-    setTimeout(() => { if (flip.isConnected && !flip.getAnimations().length) done(); }, 4000);
+    setTimeout(done, 3200);
   }
   else if (flip) flip.remove();
   // Fly out of the shelf: start at the spine and grow into place
@@ -537,8 +570,9 @@ function openBook(id) {
   state.song = null;
   if (b.preview) A.playPreview(b.preview);
   const n = (state.opens[id] = (state.opens[id] || 0) + 1);
-  if (b.kind === 'heroes') say(n === 1 ? 'heroes-open' : 'heroes-again');
-  else say(n === 1 ? b.select : b.margin[(n - 2) % 2]);
+  // opening a book is a new scene: the room's line gives way so the caption always matches what is on screen
+  if (b.kind === 'heroes') say(n === 1 ? 'heroes-open' : 'heroes-again', { cut: true });
+  else say(n === 1 ? b.select : b.margin[(n - 2) % 2], { cut: true });
   if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
   book.querySelector('.close').addEventListener('click', closeBook);
   book.querySelector('.margin')?.addEventListener('click', () => {
@@ -602,7 +636,7 @@ function closeBook() {
   const id = state.open.id; state.open = null; restPose();
   const layer = $('#bookLayer'); layer.classList.remove('show');
   $(`.spine[data-id="${id}"]`)?.classList.remove('out');
-  A.stopPreview(); A.sfx.thud(); say('book-close');
+  A.stopPreview(); A.sfx.thud(); say('book-close', { cut: true });
   history.replaceState(null, '', location.pathname + location.search);
   setTimeout(() => { if (!state.open) { layer.hidden = true; layer.innerHTML = ''; } }, reduced ? 0 : 650);
   if (state.kbd) $(`.spine[data-id="${id}"]`)?.focus({ preventScroll: true });
@@ -721,7 +755,7 @@ const P = (id) => `art/portraits/${id}.webp`;
 const TRACKS = [
   ['ouldeon-theme', 'Ouldeon Theme', 'Ouldeon', P('ouldeon'), 169], ['gideons-childhood', 'Gideon\u2019s Childhood', 'Gideon', P('gideon'), 156],
   ['erwins-ember', 'Erwin\u2019s Ember', 'Erwin', P('erwin'), 139], ['timeless-resonance', 'Timeless Resonance', 'Simonus', P('simonus'), 176],
-  ['the-princess', 'The Princess', 'Eryss', P('eryss'), 204], ['pikes-half-inch', 'Pike\u2019s Half-Inch', 'Pike', P('pike'), 377],
+  ['the-princess', 'The Princess', 'Eryss', P('eryss'), 204], ['pikes-half-inch', 'Pike\u2019s Half-Inch', 'Pike', P('pike'), 377], ['alance-takes-flight', 'Alance Takes Flight', 'Alance', 'art/lib/alance-portrait.webp', 191],
   ['the-fox', 'The Fox', 'The Fox', P('fox'), 129], ['still-burning-strong', 'Still Burning Strong', '', '', 175],
   ['soaring-horns', 'Soaring Horns of Destiny', '', '', 112], ['a-lush-place', 'A Lush Place', '', '', 117],
   ['its-only-a-game', 'It\u2019s Only a Game', '', '', 231], ['survival-not-victory', 'Survival Not Victory', '', '', 128],
