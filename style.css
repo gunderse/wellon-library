@@ -925,3 +925,12 @@ body.tall:has(#juke:not([hidden])) .hud { flex-direction: row; }
 .jk-ctl .jk-play.on { background-image: url(art/ui/jk-pause.webp); }
 .jk-ctl button:hover, .jk-ctl button:focus-visible { filter: brightness(1.12) drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
 .jk-ctl button:active { transform: translateY(1px); }
+
+/* v0.7.11: shared Wellon Chronicle bookmark inside a game's volume + subtle golden shelf seal when completed */
+.p1 .chronicle { width: 100%; margin-top: 1.4cqh; padding-top: 1.6cqh; border-top: 1px solid rgba(138,100,50,.35); }
+.p1 .ch-head { margin: 0 0 1cqh; font: 400 3cqw 'Fell', var(--serif); letter-spacing: .12em; text-transform: uppercase; color: #7a4a18; }
+.p1 .ch-facts { border-top: 0; padding-top: 0; }
+.p1 .ch-facts dd { font-size: 4.9cqw; }
+.p1 .ch-facts dd.sm { font-size: 3.3cqw; }
+.spine.kept::after { content: ''; position: absolute; left: 50%; top: 3%; width: 18%; aspect-ratio: 1; transform: translateX(-50%) rotate(45deg);
+  background: linear-gradient(135deg, #f7df8a, #b68022); box-shadow: 0 0 8px rgba(255,212,110,.75), 0 1px 2px rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
