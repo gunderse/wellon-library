@@ -157,3 +157,7 @@ the traits are Claude's drafts.
 
 ## v0.7.9 (22 Dec)
 - Painted pieces from kit sheet Library 11: the jukebox medallion (a music box), the Leave medallion (an open door), the leather label that names a held rune, and brass previous, play, pause and next buttons in the jukebox.
+
+## v0.8.0 (23 Dec)
+- The Tales of Wellon: the six new audiobooks, read aloud in the library. A medallion in the top corner opens a parchment list of the tales under wax seals, with play and pause, back 15 seconds, forward 30, previous and next tale, a bar to drag to any place, and reading speed. Each tale waits where the listener stopped, finished tales are ticked, and the next tale starts when one ends. The room's music and the jukebox fall silent and nobody in the room talks while a tale plays. The phone's lock screen controls work.
+- The list comes from audio/tales/tales.json ([{ file, title, duration, bytes }]); the medallion stays hidden until that file exists. The service worker never caches the tales.

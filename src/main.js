@@ -7,8 +7,9 @@ import { RUNES } from './runes.js';
 import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
+import * as T from './tales.js';
 
-export const VERSION = '0.7.9';
+export const VERSION = '0.8.0';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -35,6 +36,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // cut: true stops what is being said first (only for a step that leaves the room, like Begin).
 let speaking = false, pending = null;
 function say(keys, { hold = 0, chatter = false, cut = false } = {}) {
+  if (T.taleOn()) return Promise.resolve(false); // nobody talks over a tale being read
   if (cut) quiet();
   if (chatter && (speaking || pending)) return Promise.resolve(false);
   if (!speaking) return speak(keys, hold);
@@ -674,6 +676,8 @@ const idleLine = () => IDLE[nextIdle()];
 const talkDecks = {};
 function talkTo(id) {
   const t = TALK[id]; if (!t) return;
+  T.pause(); // asking a hero to speak sets the tale aside
+
   const d = talkDecks[id] || (talkDecks[id] = deck(`talk-${id}`, t.length));
   if (id === 'alance') alanceFly();
   say(t[d()]);
@@ -775,8 +779,9 @@ function buildJuke() {
   A.jukeSetup(TRACKS.map(([f]) => `music/juke/${f}.mp3`), jukeShow);
   j.addEventListener('click', (e) => {
     if (e.target === j || e.target.closest('.jk-close')) return closeJuke();
-    const row = e.target.closest('.jk-row'); if (row) { A.unlock(); A.jukePlay(+row.dataset.i); return; }
+    const row = e.target.closest('.jk-row'); if (row) { A.unlock(); T.pause(); A.jukePlay(+row.dataset.i); return; }
     const st = A.jukeState();
+    if (st.on || e.target.closest('.jk-play, .jk-next, .jk-prev')) T.pause(); // the jukebox and a tale never play together
     if (e.target.closest('.jk-play')) { A.unlock(); st.on ? A.jukeStop() : A.jukePlay(st.i < 0 ? 0 : st.i); }
     else if (e.target.closest('.jk-next')) { A.unlock(); A.jukePlay((st.i + 1) % TRACKS.length); }
     else if (e.target.closest('.jk-prev')) { A.unlock(); A.jukePlay((st.i - 1 + TRACKS.length) % TRACKS.length); }
@@ -794,14 +799,14 @@ function jukeShow() {
   j.querySelector('.jk-fill').style.width = `${d ? (st.t / d) * 100 : 0}%`;
   j.querySelector('.jk-time').textContent = `${mmss(st.t)} / ${mmss(d)}`;
 }
-function openJuke() { activity(); A.unlock(); A.sfx.page(); if (!jukeGreeted) { jukeGreeted = true; say('juke-open', { chatter: true }); } $('#juke').hidden = false; jukeShow(); requestAnimationFrame(() => $('#juke').classList.add('in')); $('#juke .jk-close').focus(); }
+function openJuke() { activity(); A.unlock(); A.sfx.page(); if (!$('#tales').hidden) closeTales(); if (!jukeGreeted) { jukeGreeted = true; say('juke-open', { chatter: true }); } $('#juke').hidden = false; jukeShow(); requestAnimationFrame(() => $('#juke').classList.add('in')); $('#juke .jk-close').focus(); }
 function closeJuke() { const j = $('#juke'); j.classList.remove('in'); setTimeout(() => { j.hidden = true; }, 250); $('#btnJuke').focus(); }
 // Leaving by the door: the library forgets this device's knock, so coming back takes the runes again
 async function leave() {
   if (!state.inRoom || state.leaving) return; state.leaving = true;
   activity(); A.unlock(); quiet(); if (state.open) closeBook();
   localStorage.removeItem('lib-open'); sessionStorage.removeItem('lib-open');
-  A.jukeStop(); A.sfx.door();
+  T.pause(); A.jukeStop(); A.sfx.door();
   const said = say('leave');
   await Promise.race([said, wait(4200)]);
   document.body.classList.add('leaving');
@@ -811,6 +816,22 @@ async function leave() {
 $('#btnLeave').addEventListener('click', leave);
 let jukeGreeted = false;
 $('#btnJuke').addEventListener('click', () => ($('#juke').hidden ? openJuke() : closeJuke()));
+
+// ---------------- The Tales of Wellon ----------------
+// Audiobooks, read aloud. The medallion only appears once the tales' list is in the library.
+function openTales() { activity(); A.unlock(); A.sfx.page(); if (!$('#juke').hidden) closeJuke(); $('#tales').hidden = false; T.paint(); requestAnimationFrame(() => $('#tales').classList.add('in')); $('#tales .tl-close').focus(); }
+function closeTales() { const j = $('#tales'); j.classList.remove('in'); setTimeout(() => { j.hidden = true; }, 250); $('#btnTales').focus(); }
+T.loadTales().then((ok) => {
+  if (!ok) return;
+  T.buildTales($('#tales'), {
+    close: closeTales,
+    onStart: () => { A.unlock(); A.jukeStop(); quiet(); A.hush(true); },
+    onStop: () => A.hush(false),
+    opened: (on) => $('#btnTales').classList.toggle('playing', on),
+  });
+  $('#btnTales').hidden = false;
+});
+$('#btnTales').addEventListener('click', () => ($('#tales').hidden ? openTales() : closeTales()));
 $('#btnVoice').addEventListener('click', () => { A.unlock(); A.toggle('voice'); hud(); });
 $('#ouldeon').addEventListener('click', () => { activity(); A.unlock(); say(idleLine()); });
 $('#stair').addEventListener('click', () => { activity(); A.unlock(); say('stair'); });

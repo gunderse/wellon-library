@@ -4,6 +4,7 @@ let ctx = null, master, musicBus, sfxBus, voiceBus;
 const prefs = JSON.parse(localStorage.getItem('lib-audio') || '{"music":true,"voice":true}');
 const save = () => localStorage.setItem('lib-audio', JSON.stringify(prefs));
 let speaking = false;
+let hushed = false; // a tale is being read: the room's music and the jukebox keep still
 
 function track(src, loop) {
   const el = new Audio(); el.src = src; el.loop = loop; el.preload = 'auto'; el.crossOrigin = 'anonymous';
@@ -31,7 +32,9 @@ function ramp(g, v, t = 1.2) {
   const now = ctx.currentTime; g.gain.cancelScheduledValues(now);
   g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(v, now + t);
 }
-function setMusicLevel(t = 0.4) { if (ctx) ramp(musicBus, prefs.music ? (speaking ? DUCKED : MUSIC) : 0, t); }
+function setMusicLevel(t = 0.4) { if (ctx) ramp(musicBus, prefs.music && !hushed ? (speaking ? DUCKED : MUSIC) : 0, t); }
+/** While a tale is read the room's music fades out, and comes back when the tale stops. */
+export function hush(on) { hushed = on; if (on) stopVoice(true); setMusicLevel(on ? 1 : 2); }
 
 export function playBed(src, { once = false } = {}) {
   if (!ctx) return;
