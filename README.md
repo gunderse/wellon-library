@@ -161,3 +161,6 @@ the traits are Claude's drafts.
 ## v0.7.10 (23 Dec)
 - Sound on iPhone and iPad: the page asks Safari for "playback" audio (`navigator.audioSession`), so Web Audio is not silenced while plain audio files still play (Eric's iPad was silent in the library; spoken lines in other games played).
 - The room's music (the door and Ouldeon's theme) is started silently inside the first touches and stopped again, so it can start later on its timer. Before, iPhone played the knock and Ouldeon but no room music until a jukebox track was tapped.
+
+## v0.7.12 (23 Dec)
+- The first book answers to a touch over its whole spine on an iPad on its side (and every other size): Ouldeon's painting no longer takes touches where it overlaps the books.

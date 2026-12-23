@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.11';
+export const VERSION = '0.7.12';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -203,7 +203,7 @@ async function enter() {
   if (!gate.through) say(visited ? 'door-return' : 'door-first');
   $('#door').classList.add('opening');
   await wait(reduced ? 150 : gate.through ? 1100 : 1700);
-  $('#room').hidden = false; requestAnimationFrame(() => $('#room').classList.add('in'));
+  $('#room').hidden = false; requestAnimationFrame(() => { $('#room').classList.add('in'); keeperHit(); }); setTimeout(keeperHit, 1200);
   $('#door').classList.add('gone');
   drawBackShelves(); layout();
   if (gate.through && !toBook) say(welcome); // greeted as the room comes into view
@@ -741,6 +741,19 @@ function layout() {
   document.body.classList.toggle('tall', tall);
   document.body.classList.toggle('short', !tall && H < 520);
   sizeBook();
+  requestAnimationFrame(keeperHit);
+}
+// Ouldeon's painting overlaps the first book on some screens (an iPad on its side), so only the part of him
+// left of every book takes a touch: the books always answer to the whole of their spines
+function keeperHit() {
+  const k = $('#ouldeon'), hit = k && k.querySelector('.hit'); if (!hit) return;
+  const kr = k.getBoundingClientRect(); if (!kr.width) return;
+  let right = kr.width * 0.78;
+  for (const sp of document.querySelectorAll('.spine')) {
+    const r = sp.getBoundingClientRect(); if (!r.width || r.bottom < kr.top || r.top > kr.bottom) continue;
+    if (r.right > kr.left) right = Math.min(right, r.left - kr.left - 6);
+  }
+  hit.style.width = `${Math.max(0, Math.round(right))}px`;
 }
 // On an upright phone the sealed books and the ledger move to a lower shelf beside Ouldeon
 const ROW2 = ['adventure-begins', 'untitled', 'heroes'];

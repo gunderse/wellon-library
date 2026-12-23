@@ -934,3 +934,6 @@ body.tall:has(#juke:not([hidden])) .hud { flex-direction: row; }
 .p1 .ch-facts dd.sm { font-size: 3.3cqw; }
 .spine.kept::after { content: ''; position: absolute; left: 50%; top: 3%; width: 18%; aspect-ratio: 1; transform: translateX(-50%) rotate(45deg);
   background: linear-gradient(135deg, #f7df8a, #b68022); box-shadow: 0 0 8px rgba(255,212,110,.75), 0 1px 2px rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
+/* v0.7.12: only the part of Ouldeon clear of the books takes a touch (width set by keeperHit in main.js) */
+.keeper { pointer-events: none; }
+.keeper .hit { position: absolute; left: 0; top: 12%; bottom: 0; width: 78%; pointer-events: auto; border-radius: 40% 40% 8% 8%; }
