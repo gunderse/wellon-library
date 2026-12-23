@@ -167,3 +167,6 @@ the traits are Claude's drafts.
 
 ## v0.7.13 (23 Dec)
 - Easier on the battery: the dust in the candlelight is drawn 30 times a second instead of at the screen's full rate, and not at all while a book or the jukebox is open (Eric's iPad ran hot). The dust drifts at the same speed as before.
+
+## v0.7.14 (23 Dec)
+- The knock screen shows no jukebox and no music or sound buttons; they appear once you are inside the library.

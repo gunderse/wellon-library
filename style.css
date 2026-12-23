@@ -937,3 +937,6 @@ body.tall:has(#juke:not([hidden])) .hud { flex-direction: row; }
 /* v0.7.12: only the part of Ouldeon clear of the books takes a touch (width set by keeperHit in main.js) */
 .keeper { pointer-events: none; }
 .keeper .hit { position: absolute; left: 0; top: 12%; bottom: 0; width: 78%; pointer-events: auto; border-radius: 40% 40% 8% 8%; }
+
+/* v0.7.14 (Eric, 23 Dec): the knock screen shows no jukebox and no music or sound buttons; they appear once inside */
+body:not(:has(#room.in)) .hud #btnJuke, body:not(:has(#room.in)) .hud #btnMusic, body:not(:has(#room.in)) .hud #btnVoice, body:not(:has(#room.in)) .hud #btnTales { display: none; }
