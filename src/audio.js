@@ -13,9 +13,28 @@ function track(src, loop) {
 }
 const bed = {}; let preview = null; const previews = {};
 
+// iPhone and iPad: Safari plays Web Audio as "ambient" sound, which the system can silence (silent mode) while plain
+// audio files still play, so the room could be silent while spoken lines in other games were heard. Asking for
+// "playback" makes it play like a music app. Older Safari has no audioSession and ignores this.
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+
+// The room's music starts a moment after the door is touched (after the knock, or a timer), outside the touch itself.
+// iPhone and iPad only let an audio file start later if it was started once inside a touch, so every touch that
+// unlocks sound also starts these beds silently (their gain is 0) and stops them again, until each has been started.
+const ROOM_BEDS = ['music/door.mp3', 'music/ouldeon.mp3'];
+function primeBeds() {
+  for (const src of ROOM_BEDS) {
+    if (!bed[src]) bed[src] = track(src, src !== 'music/door.mp3');
+    const t = bed[src];
+    if (t.primed || t.on) continue;
+    const p = t.el.play();
+    if (p && p.then) p.then(() => { t.primed = true; if (!t.on) t.el.pause(); }).catch(() => {});
+  }
+}
+
 const RUNE_NOTES = [392, 220, 587.33, 293.66, 440, 196, 329.63, 261.63, 659.25, 523.25, 783.99, 880]; // G3 to A5, C major pentatonic
 export function unlock() {
-  if (ctx) { ctx.resume(); return; }
+  if (ctx) { ctx.resume(); primeBeds(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.connect(ctx.destination);
   musicBus = ctx.createGain(); musicBus.gain.value = prefs.music ? MUSIC : 0; musicBus.connect(master);
@@ -25,6 +44,7 @@ export function unlock() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ctx.suspend(); else ctx.resume();
   });
+  primeBeds();
 }
 
 function ramp(g, v, t = 1.2) {
@@ -38,7 +58,7 @@ export function playBed(src, { once = false } = {}) {
   const key = src;
   if (!bed[key]) bed[key] = track(src, !once);
   for (const k in bed) if (k !== key) { ramp(bed[k].g, 0, 1.5); }
-  const t = bed[key]; t.el.play().catch(() => {}); ramp(t.g, 1, 1.5);
+  const t = bed[key]; t.on = true; t.el.play().catch(() => {}); ramp(t.g, 1, 1.5);
   return t;
 }
 export function stopBed(src, time = 2) { if (bed[src]) ramp(bed[src].g, 0, time); }

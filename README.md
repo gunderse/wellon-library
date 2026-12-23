@@ -157,3 +157,7 @@ the traits are Claude's drafts.
 
 ## v0.7.9 (22 Dec)
 - Painted pieces from kit sheet Library 11: the jukebox medallion (a music box), the Leave medallion (an open door), the leather label that names a held rune, and brass previous, play, pause and next buttons in the jukebox.
+
+## v0.7.10 (23 Dec)
+- Sound on iPhone and iPad: the page asks Safari for "playback" audio (`navigator.audioSession`), so Web Audio is not silenced while plain audio files still play (Eric's iPad was silent in the library; spoken lines in other games played).
+- The room's music (the door and Ouldeon's theme) is started silently inside the first touches and stopped again, so it can start later on its timer. Before, iPhone played the knock and Ouldeon but no room music until a jukebox track was tapped.
