@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.10';
+export const VERSION = '0.7.11';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -249,11 +249,48 @@ function splitTitle(t) {
   }
   return best;
 }
+function readBookChronicle(id) {
+  try {
+    const rawBooks = localStorage.getItem('wellon_library_books_v1');
+    if (rawBooks) {
+      const parsed = JSON.parse(rawBooks);
+      if (parsed && typeof parsed === 'object' && parsed[id]) return parsed[id];
+    }
+    if (id === 'solitary-warden') {
+      const rawSw = localStorage.getItem('wellon_chronicle_solitary_warden_v1');
+      if (rawSw) return JSON.parse(rawSw);
+    }
+  } catch { /* ignore private storage */ }
+  return null;
+}
+
+function chronicleMarkup(b) {
+  const c = readBookChronicle(b.id);
+  if (!c || b.id !== 'solitary-warden') return '';
+  const nights = Math.max(0, Number(c.nightsCleared || 0));
+  const queens = Math.max(0, Number(c.queensRevealed || 0));
+  const lit = Math.max(0, Number(c.chamberLit || 0));
+  const dailies = Math.max(0, Number(c.dailyWatchesCleared || 0));
+  if (nights === 0 && lit <= 1 && dailies === 0 && !c.campaignWon) return '';
+  const seals = { 1: 'Iron Seal', 2: 'Ash Seal', 3: "Wither's Seal" };
+  const seal = seals[c.bestStakeTier] || '';
+  const items = [
+    ['Nights kept', c.campaignWon ? '18 / 18' : `${nights} / 18`],
+    ['Queens', `${queens} / 12`],
+    ['Chamber', seal || c.chamberRank || 'Warming Hearth']
+  ];
+  return `<div class="chronicle" aria-label="Your progress in ${esc(b.title)}">
+    <p class="ch-head">${c.campaignWon ? 'Dawn kept upon this device' : 'Your vigil on this device'}</p>
+    <dl class="facts ch-facts">${items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="${v.length > 8 ? 'sm' : ''}">${esc(v)}</dd></div>`).join('')}</dl>
+  </div>`;
+}
+
 function buildShelf() {
   const shelf = $('#books');
   BOOKS.forEach((b, i) => {
     const el = document.createElement('button');
-    el.className = `spine ${b.status}`; el.dataset.id = b.id; el.style.setProperty('--w', [1, 0.97, 1.03, 1, 0.98, 1.3][i]);
+    const c = readBookChronicle(b.id);
+    el.className = `spine ${b.status}${c?.campaignWon ? ' kept' : ''}`; el.dataset.id = b.id; el.style.setProperty('--w', [1, 0.97, 1.03, 1, 0.98, 1.3][i]);
     el.style.setProperty('--h', [1, 0.96, 0.99, 0.94, 0.92, 0.88][i]);
     el.setAttribute('aria-label', b.status === 'sealed' ? `${b.title}, sealed` : `Open ${b.title}`);
     el.style.setProperty('--fs', Math.min(0.052, 0.5 / (b.title.length * 0.53)).toFixed(4));
@@ -429,7 +466,7 @@ function pagesFor(b) {
     // 1: the title page
     `<p class="kind">${esc(b.kind)}</p><h2>${esc(b.title)}</h2><img class="rule" src="art/ui/ui-rule.webp" alt="">
      <blockquote>${esc(LINES[b.select][1])}<cite>Ouldeon</cite></blockquote>
-     <p class="ov">${esc(b.overview)}</p>`,
+     <p class="ov">${esc(b.overview)}</p>${chronicleMarkup(b)}`,
     // 2: the tale
     `<h3>The tale</h3><div class="tale">${b.tale.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
      <dl class="facts">${b.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`,
