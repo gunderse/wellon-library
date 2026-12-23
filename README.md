@@ -164,3 +164,6 @@ the traits are Claude's drafts.
 
 ## v0.7.12 (23 Dec)
 - The first book answers to a touch over its whole spine on an iPad on its side (and every other size): Ouldeon's painting no longer takes touches where it overlaps the books.
+
+## v0.7.13 (23 Dec)
+- Easier on the battery: the dust in the candlelight is drawn 30 times a second instead of at the screen's full rate, and not at all while a book or the jukebox is open (Eric's iPad ran hot). The dust drifts at the same speed as before.
