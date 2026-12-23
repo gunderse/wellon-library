@@ -928,8 +928,7 @@ body.tall:has(#juke:not([hidden])) .hud { flex-direction: row; }
 
 /* v0.8.0: the Tales of Wellon, read aloud. The same parchment as the jukebox, one tale to a row,
    each under its wax seal, with how far the listener got drawn beneath it */
-.md.tales .mp { position: absolute; inset: 0; display: block; }
-.md.tales .mp img:first-child { inset: 13%; width: 74%; height: 74%; }
+.md.tales img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .md.tales.playing { animation: jkglow 2.4s ease-in-out infinite; }
 .tales-layer .jk-panel { width: min(720px, 94vw); }
 .tl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; min-height: 0; }
