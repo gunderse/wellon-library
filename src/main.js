@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.10';
+export const VERSION = '0.7.11';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -316,10 +316,16 @@ function motes() {
   const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
   size(); addEventListener('resize', size);
   for (let i = 0; i < 38; i++) ps.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, s: 0.02 + Math.random() * 0.05, p: Math.random() * 6 });
+  // Drawn 30 times a second rather than at the screen's full rate, and not at all while a book or the jukebox covers
+  // the room: the canvas fills the screen and is blended over it, so every frame costs the whole screen (Eric's iPad
+  // ran hot, 23 Dec). The drift is scaled by the time between frames, so the dust moves at the same speed as before.
+  let last = 0;
   const tick = (t) => {
+    if (t - last < 32 || state.open || !$('#juke').hidden) { requestAnimationFrame(tick); return; }
+    const k = last ? Math.min(4, (t - last) / (1000 / 60)) : 1; last = t;
     g.clearRect(0, 0, W, H);
     for (const p of ps) {
-      p.y -= p.s / 1000; p.x += Math.sin(t / 3000 + p.p) / 9000; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+      p.y -= (p.s / 1000) * k; p.x += (Math.sin(t / 3000 + p.p) / 9000) * k; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
       const a = 0.25 + 0.25 * Math.sin(t / 700 + p.p);
       g.fillStyle = `rgba(255,214,150,${a})`; g.beginPath(); g.arc(p.x * W, p.y * H, p.r, 0, 7); g.fill();
     }

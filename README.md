@@ -161,3 +161,6 @@ the traits are Claude's drafts.
 ## v0.7.10 (23 Dec)
 - Sound on iPhone and iPad: the page asks Safari for "playback" audio (`navigator.audioSession`), so Web Audio is not silenced while plain audio files still play (Eric's iPad was silent in the library; spoken lines in other games played).
 - The room's music (the door and Ouldeon's theme) is started silently inside the first touches and stopped again, so it can start later on its timer. Before, iPhone played the knock and Ouldeon but no room music until a jukebox track was tapped.
+
+## v0.7.11 (23 Dec)
+- Easier on the battery: the dust in the candlelight is drawn 30 times a second instead of at the screen's full rate, and not at all while a book or the jukebox is open (Eric's iPad ran hot). The dust drifts at the same speed as before.
