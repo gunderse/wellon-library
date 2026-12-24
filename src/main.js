@@ -231,9 +231,9 @@ async function enter() {
 }
 
 // ---------------- The room ----------------
-const SPINE = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'adventure-begins': 'sealed', untitled: 'untitled', heroes: 'heroes' };
+const SPINE = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'company-of-the-oak': 'coo', 'adventure-begins': 'sealed', untitled: 'untitled', heroes: 'heroes' };
 // Where each painted spine leaves room for its title: [top, bottom] as fractions of the spine's height
-const TITLE_ROOM = { dtr: [0.16, 0.7], sw: [0.12, 0.7], bow: [0.14, 0.72], roads: [0.13, 0.7], sealed: [0.04, 0.53], untitled: [0.06, 0.5], heroes: [0.31, 0.67] };
+const TITLE_ROOM = { coo: [0.15, 0.7], dtr: [0.16, 0.7], sw: [0.12, 0.7], bow: [0.14, 0.72], roads: [0.13, 0.7], sealed: [0.04, 0.53], untitled: [0.06, 0.5], heroes: [0.31, 0.67] };
 function spineMarkup(b) {
   const L = b.leather; const k = SPINE[b.id]; const [t, bt] = TITLE_ROOM[k];
   // the title is sized so it sits inside its room with a clear margin at each end
@@ -295,13 +295,15 @@ function chronicleMarkup(b) {
   </div>`;
 }
 
+// each book's width and height on the shelf, as shares of the tallest
+const SIZE = { 'defend-the-realm': [1, 1], 'solitary-warden': [0.97, 0.96], 'battle-of-wellon': [1.03, 0.99], 'roads-of-wellon': [1, 0.94], 'company-of-the-oak': [0.99, 0.97], 'adventure-begins': [0.98, 0.92], untitled: [1.3, 0.88] };
 function buildShelf() {
   const shelf = $('#books');
-  BOOKS.forEach((b, i) => {
+  BOOKS.forEach((b) => {
     const el = document.createElement('button');
     const c = readBookChronicle(b.id);
-    el.className = `spine ${b.status}${c?.campaignWon ? ' kept' : ''}`; el.dataset.id = b.id; el.style.setProperty('--w', [1, 0.97, 1.03, 1, 0.98, 1.3][i]);
-    el.style.setProperty('--h', [1, 0.96, 0.99, 0.94, 0.92, 0.88][i]);
+    el.className = `spine ${b.status}${c?.campaignWon ? ' kept' : ''}`; el.dataset.id = b.id; const [bw, bh] = SIZE[b.id] || [1, 0.95]; el.style.setProperty('--w', bw);
+    el.style.setProperty('--h', bh);
     el.setAttribute('aria-label', b.status === 'sealed' ? `${b.title}, sealed` : `Open ${b.title}`);
     el.style.setProperty('--fs', Math.min(0.052, 0.5 / (b.title.length * 0.53)).toFixed(4));
     el.innerHTML = spineMarkup(b);
@@ -496,7 +498,7 @@ function pagesFor(b) {
     shots(b, 0), shots(b, 2)
   ];
 }
-const COVER = { heroes: 'heroes', 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads' };
+const COVER = { heroes: 'heroes', 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'company-of-the-oak': 'coo' };
 function bookMarkup(b) {
   const pages = pagesFor(b);
   const cover = COVER[b.id] ? `<div class="coverflip" aria-hidden="true"><div class="cf-front"><img src="art/lib/cover-${COVER[b.id]}.webp" alt=""><b>${esc(b.title)}</b></div><div class="cf-back"></div></div>` : '';

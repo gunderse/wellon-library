@@ -156,6 +156,47 @@ export const BOOKS = [
     leather: { base: '#b9873a', dark: '#8a6024', band: '#5a3a1a', tool: '#f3dc9a', ink: '#2a1a0c' }, emblem: 'domino'
   },
   {
+    // The Company of the Oak: words drawn from the game's own text (gunderse/wellon-company-dev v0.6.1, 24 Dec 2026)
+    id: 'company-of-the-oak', status: 'published', short: 'coo',
+    title: 'The Company of the Oak', kind: 'Match-3 adventure',
+    url: 'COMPANY_URL',
+    devices: ['Phone', 'Tablet', 'Computer'],
+    plate: 'art/plates/coo.webp', preview: 'music/preview-coo.mp3',
+    shots: [
+      ['art/shots/coo-1', 'The watchtower at dusk: choose how hard, then begin the tale.'],
+      ['art/shots/coo-2', 'Chapter 1, Dove\u2019s Landing: the road from the camp to the Great Auger.'],
+      ['art/shots/coo-3', 'The company of four against the Great Auger and a seer.'],
+      ['art/shots/coo-4', 'A heist: clear the locks before a guard sounds the alarm.']
+    ],
+    overview: 'Match gems to fight beside the company: four heroes, four chapters, and the Wither still spreading from the east, told by Ouldeon one evening at a time.',
+    tale: [
+      'Dove\u2019s Landing was a village of millers and one blacksmith, Erwin Teluron, who mended everything the village broke. Then the Wither came over the eastern hills, and the people it touched came back black-eyed and strange.',
+      'A blacksmith and a forestman against all that. Along the road a forger and a masked thief fall in beside them, and four, as Ouldeon has always held, is the smallest number that can be called a company.'
+    ],
+    features: [
+      'Match gems to fill each hero\u2019s mana, and line up Blades to strike',
+      'Four heroes with two abilities each: Erwin, Gideon, Pike and The Fox',
+      'Four chapters on painted maps, from Dove\u2019s Landing to the rooftops of Aldenmere',
+      'Battles, forgeries against the clock, and heists before the alarm sounds',
+      'A camp between fights: forge weapons and armor, and carry charms and keepsakes'
+    ],
+    facts: [['Heroes', '4'], ['Chapters', '4'], ['Fights', '21']],
+    cast: { title: 'The company', items: [
+      { name: 'Erwin Teluron', line: 'The blacksmith', img: P('erwin') },
+      { name: 'Gideon Castell', line: 'The Last Forestman', img: P('gideon') },
+      { name: 'Pike Daggert', line: 'The forger', img: P('pike') },
+      { name: 'The Fox', line: 'Nobleman by day, thief by night', img: P('fox') }
+    ] },
+    foes: { title: 'Against them', items: [
+      { name: 'The Great Auger', line: 'Twice the height of the others; watch which move it shows', img: 'art/foes/coo-greatauger.webp' },
+      { name: 'The Warcaller', line: 'Its cry calls the others and greys the ground', img: 'art/foes/coo-warcaller.webp' },
+      { name: 'The stone golem', line: 'Nine feet tall, out of the harbour', img: 'art/foes/coo-golem.webp' },
+      { name: 'Lord Breck', line: 'Does not fight; he steals, and he runs', img: 'art/foes/coo-breck.webp' }
+    ] },
+    voice: 'fox', select: 'book-coo-select', begin: 'book-coo-begin', margin: ['book-coo-fox-1', 'book-coo-fox-2'],
+    leather: { base: '#6e4a2a', dark: '#4a3018', band: '#2e4a2c', tool: '#d6a645', ink: '#2a1a0c' }, emblem: 'oak'
+  },
+  {
     id: 'adventure-begins', status: 'sealed',
     title: 'The Adventure Begins', kind: 'First-person adventure',
     sealed: 'book-rpg-sealed',
