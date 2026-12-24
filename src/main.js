@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.14';
+export const VERSION = '0.7.15';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -134,11 +134,21 @@ async function wakeGate() {
 // With a lock set, the door opens only to the right three knots in the right order. Only a slow,
 // salted hash of the knock is shipped (src/lock.js); the knock itself is never in the page.
 const params = new URLSearchParams(location.search);
+// Someone who has knocked rightly on this device is let in again without knocking, until they leave by the door,
+// the knock is changed (the mark names the knock it was made for), or seven days have passed since that knock.
+const OPEN_FOR = 7 * 24 * 3600 * 1000;
+function stillOpen() {
+  if (!(LOCK && LOCK.hash)) return false;
+  const [mark, at] = String(localStorage.getItem('lib-open') || '').split('|');
+  const ok = mark === LOCK.hash.slice(0, 12) && +at > 0 && Date.now() - +at < OPEN_FOR && +at <= Date.now() + 60000;
+  if (!ok) localStorage.removeItem('lib-open');
+  return ok;
+}
+const wasOpen = stillOpen();
 const gate = {
   setting: params.has('knock'),
-  // someone who has knocked rightly on this device stays let in until they leave by the door
-  locked: !!(LOCK && LOCK.hash) && localStorage.getItem('lib-open') !== (LOCK && LOCK.hash.slice(0, 12)),
-  through: !!(LOCK && LOCK.hash) && localStorage.getItem('lib-open') === (LOCK && LOCK.hash.slice(0, 12)),
+  locked: !!(LOCK && LOCK.hash) && !wasOpen,
+  through: wasOpen,
   seq: [], busy: false, wrong: 0, first: null, awake: false
 };
 function armKnots() {
@@ -159,7 +169,7 @@ async function tapKnot(i) {
   const [ok] = await Promise.all([checkKnock(seq, LOCK).catch(() => false), wait(reduced ? 0 : 700)]);
   $('#pips').classList.remove('listen');
   if (ok) {
-    localStorage.setItem('lib-open', LOCK.hash.slice(0, 12)); gate.locked = false;
+    localStorage.setItem('lib-open', `${LOCK.hash.slice(0, 12)}|${Date.now()}`); gate.locked = false;
     seq.forEach((n, j) => setTimeout(() => knots[n].classList.add('chosen'), j * 160));
     await wait(reduced ? 0 : 600); enter(); return;
   }

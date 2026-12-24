@@ -170,3 +170,6 @@ the traits are Claude's drafts.
 
 ## v0.7.14 (23 Dec)
 - The knock screen shows no jukebox and no music or sound buttons; they appear once you are inside the library.
+
+## v0.7.15 (24 Dec)
+- The knock is asked again when it is changed, and seven days after a device last knocked rightly, even if that device never left by the door. A device that knocked before this version knocks once more.
