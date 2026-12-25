@@ -159,7 +159,7 @@ export const BOOKS = [
     // The Company of the Oak: words drawn from the game's own text (gunderse/wellon-company-dev v0.6.1, 24 Dec 2026)
     id: 'company-of-the-oak', status: 'published', short: 'coo',
     title: 'The Company of the Oak', kind: 'Match-3 adventure',
-    url: 'COMPANY_URL',
+    url: 'https://gunderse.github.io/wellon-company/',
     devices: ['Phone', 'Tablet', 'Computer'],
     plate: 'art/plates/coo.webp', preview: 'music/preview-coo.mp3',
     shots: [

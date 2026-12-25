@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.15';
+export const VERSION = '0.7.16';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -296,7 +296,7 @@ function chronicleMarkup(b) {
 }
 
 // each book's width and height on the shelf, as shares of the tallest
-const SIZE = { 'defend-the-realm': [1, 1], 'solitary-warden': [0.97, 0.96], 'battle-of-wellon': [1.03, 0.99], 'roads-of-wellon': [1, 0.94], 'company-of-the-oak': [0.99, 0.97], 'adventure-begins': [0.98, 0.92], untitled: [1.3, 0.88] };
+const SIZE = { 'defend-the-realm': [1, 1], 'solitary-warden': [0.97, 0.96], 'battle-of-wellon': [1.03, 0.99], 'roads-of-wellon': [1, 0.94], 'company-of-the-oak': [0.86, 0.97], 'adventure-begins': [0.98, 0.92], untitled: [1.3, 0.88] };
 function buildShelf() {
   const shelf = $('#books');
   BOOKS.forEach((b) => {

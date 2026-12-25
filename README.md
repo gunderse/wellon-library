@@ -173,3 +173,7 @@ the traits are Claude's drafts.
 
 ## v0.7.15 (24 Dec)
 - The knock is asked again when it is changed, and seven days after a device last knocked rightly, even if that device never left by the door. A device that knocked before this version knocks once more.
+
+## v0.7.16 (25 Dec)
+- A seventh book: The Company of the Oak (https://gunderse.github.io/wellon-company/), with the game's overview, tale, features, company of four, foes, four screenshots, the camp painting and a minute of "Survival Not Victory". Its spine and cover are cut from the painted Library 13 sheet (art kit sheets/lib-13-company.png). Its four new lines show as captions until they are voiced.
+- Shelf sizes are kept by book id, so a new book can't leave another without a size.
