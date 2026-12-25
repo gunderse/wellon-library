@@ -177,3 +177,8 @@ the traits are Claude's drafts.
 ## v0.7.16 (25 Dec)
 - A seventh book: The Company of the Oak (https://gunderse.github.io/wellon-company/), with the game's overview, tale, features, company of four, foes, four screenshots, the camp painting and a minute of "Survival Not Victory". Its spine and cover are cut from the painted Library 13 sheet (art kit sheets/lib-13-company.png). Its four new lines show as captions until they are voiced.
 - Shelf sizes are kept by book id, so a new book can't leave another without a size.
+
+## v0.7.17 (25 Dec)
+- An eighth book: The Lost Reach (https://gunderse.github.io/wellon-lost-reach/), with the game's overview, tale, features, four heroes, four threats, four screenshots, the title painting and a minute of "Still Burning Strong". Its spine and cover are cut from the painted Library 14 sheet (art kit sheets/lib-14-books.png). Its four new lines show as captions until they are voiced.
+- On an upright phone the top shelf holds five games; any more join the lower shelf, ahead of the sealed books.
+- A spare plum-and-silver book from the same sheet waits in `art/lib/spine-spare.webp` and `cover-spare.webp`, unused until a game needs it.

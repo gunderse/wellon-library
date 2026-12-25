@@ -200,7 +200,7 @@ export const BOOKS = [
     // The Lost Reach: words drawn from the game's own text (gunderse/wellon-lost-reach-dev v0.9.0, 25 Dec 2026)
     id: 'lost-reach', status: 'published', short: 'lr',
     title: 'The Lost Reach', kind: 'Kingdom builder',
-    url: 'LOST_REACH_URL',
+    url: 'https://gunderse.github.io/wellon-lost-reach/',
     devices: ['Phone', 'Tablet', 'Computer'],
     plate: 'art/plates/lr.webp', preview: 'music/preview-lr.mp3',
     shots: [
