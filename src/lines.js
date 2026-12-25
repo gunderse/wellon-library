@@ -39,6 +39,8 @@ export const LINES = {
   'book-roads-begin': [O, 'Count your bones. Begin.'],
   'book-coo-select': [O, 'A blacksmith, a forestman, a forger and a thief. Four is the smallest number that can be called a company.'],
   'book-coo-begin': [O, 'Sit closer to the fire. Begin.'],
+  'book-lr-select': [O, 'A province lost to a falling star, and the bridge open again. Someone must go east and make it a home.'],
+  'book-lr-begin': [O, 'Take the charter. The Reach is waiting.'],
   'book-rpg-sealed': [O, 'Not finished. The author keeps rewriting the first chapter. I know the feeling.'],
   'book-world-sealed': [O, 'Blank pages. The most dangerous kind.'],
   'book-new-ink': [O, 'Someone has been writing. There is fresh ink on that one.'],
@@ -59,6 +61,8 @@ export const LINES = {
   'book-roads-simonus-1': ['simonus', 'Every road has a song. I just can\u2019t remember where I learned this one.'],
   'book-roads-simonus-2': ['simonus', 'Lay the bones, sow the field, sing when winter comes. It helps. I think.'],
   'book-coo-fox-1': ['fox', 'I was simply passing through, you understand. I am still passing through. It is a very long road.'],
+  'book-lr-pike-1': ['pike', 'Saltmere is quiet now. Give it a season. Galley is already counting crowns we have not earned yet.'],
+  'book-lr-pike-2': ['pike', 'Every new province needs a dock before it knows it does. Galley says I am to stop telling people that.'],
   'book-coo-fox-2': ['fox', 'Four of us now. I counted the silver twice and the company once, and the company came out ahead.'],
 
   // Visitors who drop by the library

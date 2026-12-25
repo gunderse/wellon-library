@@ -197,6 +197,47 @@ export const BOOKS = [
     leather: { base: '#6e4a2a', dark: '#4a3018', band: '#2e4a2c', tool: '#d6a645', ink: '#2a1a0c' }, emblem: 'oak'
   },
   {
+    // The Lost Reach: words drawn from the game's own text (gunderse/wellon-lost-reach-dev v0.9.0, 25 Dec 2026)
+    id: 'lost-reach', status: 'published', short: 'lr',
+    title: 'The Lost Reach', kind: 'Kingdom builder',
+    url: 'LOST_REACH_URL',
+    devices: ['Phone', 'Tablet', 'Computer'],
+    plate: 'art/plates/lr.webp', preview: 'music/preview-lr.mp3',
+    shots: [
+      ['art/shots/lr-1', 'The bridge is open again: begin a Reach, or carry on with your own.'],
+      ['art/shots/lr-2', 'Year two in Goldturn: fields, cottages and granaries around the keep.'],
+      ['art/shots/lr-3', 'The Fox comes to the Reach and keeps watch from the rooftops.'],
+      ['art/shots/lr-4', 'Ouldeon brings the crown\u2019s charter: Lord Protector of the East.']
+    ],
+    overview: 'Resettle a province lost east of the Cresswall Bridge and grow it through the Wellon year, from Seedfall to Thawrise, while Augers raid from their eyries and the Wither creeps in from the east.',
+    tale: [
+      'A falling star split the Cresswall Bridge, and Wellon lost three provinces. Now the way east is open again, and one of them is yours to settle, with a keep, a charter and a handful of folk.',
+      'Fields first, then cottages, granaries and timber. As the Reach grows, heroes come to settle its quarters, and Ouldeon brings each new title from the crown, from Charter-holder to Lord Protector of the East.'
+    ],
+    features: [
+      'Twelve months from Seedfall to Thawrise: plant, harvest and feed everyone to the next Longlight',
+      'Fields, cottages, granaries, woodcutters, quarries, counting houses and markets',
+      'Four quarters, each settled by a hero: Erwin, Pike, The Fox and Simonus',
+      'Muster bands to turn back Auger flocks, break their eyries, and bring the grey wanderers home',
+      'Five titles and three roads to the crown\u2019s charter'
+    ],
+    facts: [['Heroes', '4'], ['Titles', '5'], ['Roads', '3']],
+    cast: { title: 'The heroes of the Reach', items: [
+      { name: 'Erwin', line: 'Smith of the forge-yard', img: P('erwin') },
+      { name: 'Pike', line: 'Trader at Saltmere dock, with Galley', img: P('pike') },
+      { name: 'The Fox', line: 'Watcher on the rooftops', img: P('fox') },
+      { name: 'Simonus', line: 'Minstrel of the hall', img: P('simonus') }
+    ] },
+    foes: { title: 'Against the Reach', items: [
+      { name: 'Augers', line: 'Raiders from a cliff eyrie, fast and in flocks; they carry off grain', img: 'art/foes/lr-auger.webp' },
+      { name: 'The eyries', line: 'Their nests on the high rocks; break them on the Iron Road', img: 'art/foes/lr-eyrie.webp' },
+      { name: 'The grey wanderers', line: 'Folk emptied by the Wither; they can be brought back', img: 'art/foes/lr-processed.webp' },
+      { name: 'The Wither', line: 'Creeping in from the east, a few tiles deeper every season', img: 'art/foes/lr-wither.webp' }
+    ] },
+    voice: 'pike', select: 'book-lr-select', begin: 'book-lr-begin', margin: ['book-lr-pike-1', 'book-lr-pike-2'],
+    leather: { base: '#3f4b52', dark: '#262f34', band: '#7a3424', tool: '#c9a45a', ink: '#1a1612' }, emblem: 'keep'
+  },
+  {
     id: 'adventure-begins', status: 'sealed',
     title: 'The Adventure Begins', kind: 'First-person adventure',
     sealed: 'book-rpg-sealed',

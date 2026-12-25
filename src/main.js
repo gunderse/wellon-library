@@ -231,9 +231,9 @@ async function enter() {
 }
 
 // ---------------- The room ----------------
-const SPINE = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'company-of-the-oak': 'coo', 'adventure-begins': 'sealed', untitled: 'untitled', heroes: 'heroes' };
+const SPINE = { 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'company-of-the-oak': 'coo', 'lost-reach': 'lr', 'adventure-begins': 'sealed', untitled: 'untitled', heroes: 'heroes' };
 // Where each painted spine leaves room for its title: [top, bottom] as fractions of the spine's height
-const TITLE_ROOM = { coo: [0.15, 0.7], dtr: [0.16, 0.7], sw: [0.12, 0.7], bow: [0.14, 0.72], roads: [0.13, 0.7], sealed: [0.04, 0.53], untitled: [0.06, 0.5], heroes: [0.31, 0.67] };
+const TITLE_ROOM = { lr: [0.15, 0.7], coo: [0.15, 0.7], dtr: [0.16, 0.7], sw: [0.12, 0.7], bow: [0.14, 0.72], roads: [0.13, 0.7], sealed: [0.04, 0.53], untitled: [0.06, 0.5], heroes: [0.31, 0.67] };
 function spineMarkup(b) {
   const L = b.leather; const k = SPINE[b.id]; const [t, bt] = TITLE_ROOM[k];
   // the title is sized so it sits inside its room with a clear margin at each end
@@ -296,7 +296,7 @@ function chronicleMarkup(b) {
 }
 
 // each book's width and height on the shelf, as shares of the tallest
-const SIZE = { 'defend-the-realm': [1, 1], 'solitary-warden': [0.97, 0.96], 'battle-of-wellon': [1.03, 0.99], 'roads-of-wellon': [1, 0.94], 'company-of-the-oak': [0.86, 0.97], 'adventure-begins': [0.98, 0.92], untitled: [1.3, 0.88] };
+const SIZE = { 'defend-the-realm': [1, 1], 'solitary-warden': [0.97, 0.96], 'battle-of-wellon': [1.03, 0.99], 'roads-of-wellon': [1, 0.94], 'company-of-the-oak': [0.86, 0.97], 'lost-reach': [0.95, 0.95], 'adventure-begins': [0.98, 0.92], untitled: [1.3, 0.88] };
 function buildShelf() {
   const shelf = $('#books');
   BOOKS.forEach((b) => {
@@ -498,7 +498,7 @@ function pagesFor(b) {
     shots(b, 0), shots(b, 2)
   ];
 }
-const COVER = { heroes: 'heroes', 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'company-of-the-oak': 'coo' };
+const COVER = { heroes: 'heroes', 'defend-the-realm': 'dtr', 'solitary-warden': 'sw', 'battle-of-wellon': 'bow', 'roads-of-wellon': 'roads', 'company-of-the-oak': 'coo', 'lost-reach': 'lr' };
 function bookMarkup(b) {
   const pages = pagesFor(b);
   const cover = COVER[b.id] ? `<div class="coverflip" aria-hidden="true"><div class="cf-front"><img src="art/lib/cover-${COVER[b.id]}.webp" alt=""><b>${esc(b.title)}</b></div><div class="cf-back"></div></div>` : '';
@@ -779,7 +779,9 @@ function shelves(tall) {
   const top = $('#books'), low = $('#books2'); if (!top || !low) return;
   $('.shelfwrap.row2').hidden = !tall;
   const ink = top.querySelector('.inkwell');
-  for (const id of ROW2) { const el = document.querySelector(`.spine[data-id="${id}"]`); if (!el) continue;
+  // the top shelf holds five games on an upright phone; any more join the lower shelf, ahead of the sealed books
+  const extra = BOOKS.filter((b) => b.status === 'published').slice(5).map((b) => b.id);
+  for (const id of [...extra, ...ROW2]) { const el = document.querySelector(`.spine[data-id="${id}"]`); if (!el) continue;
     if (tall) low.appendChild(el); else top.insertBefore(el, ink); }
 }
 addEventListener('resize', () => { layout(); if (state.inRoom) drawBackShelves(); });

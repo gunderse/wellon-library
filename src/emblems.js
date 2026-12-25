@@ -9,6 +9,7 @@ export function emblem(kind, color) {
     shield: `<path ${s} d="M32 8l20 8v14c0 14-9 23-20 28C21 53 12 44 12 30V16z"/><path ${s} d="M32 14l-4 12 6 8-5 12"/><path ${s} d="M8 56L56 8"/>`,
     domino: `<rect ${s} x="18" y="6" width="28" height="52" rx="5"/><path ${s} d="M18 32h28"/><circle ${f} cx="26" cy="16" r="3"/><circle ${f} cx="38" cy="24" r="3"/><circle ${f} cx="32" cy="45" r="3"/>`,
     seal: `<circle ${s} cx="32" cy="34" r="16"/><path ${s} d="M24 18l-6-12M40 18l6-12"/><path ${s} d="M26 34l4 4 8-8"/>`,
+    keep: `<path ${s} d="M18 58V22h-4V12h8v6h6v-6h8v6h6v-6h8v10h-4v36z"/><path ${s} d="M28 58V46a4 4 0 0 1 8 0v12"/><path ${s} d="M10 58h44"/><path ${s} d="M32 4v8M32 4l8 3-8 3"/>`,
     quill: `<path ${s} d="M50 8C30 14 18 30 14 56M50 8c-2 16-14 30-30 36M50 8C44 22 34 30 22 34"/>`
   }[kind] || '';
   return `<svg viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
