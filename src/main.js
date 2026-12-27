@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.17';
+export const VERSION = '0.7.18';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -118,16 +118,20 @@ async function wakeDoor() {
   if (gate.setting) { $('#doorHint').textContent = 'Touch three runes for the new knock'; armKnots(); return; }
   if (!gate.locked) { $('#doorHint').textContent = 'Touch the door'; if (earlyTap) { earlyTap = false; enter(); } return; }
   // Sound can only start after a touch, so the door waits for one before Ouldeon speaks
-  $('#doorHint').textContent = 'Touch the door';
+  $('#doorHint').textContent = 'Touch the door to wake it'; $('#door').classList.add('asleep');
   if (earlyTap) { earlyTap = false; wakeGate(); }
 }
 // The first touch of a locked door: a knock (on a return visit), a breath, then Ouldeon asks for the runes
+// The knots wake only once Ouldeon has asked, so the touch that woke the door is never taken as a knock.
 async function wakeGate() {
   if (gate.awake) return; gate.awake = true; A.unlock();
-  $('#doorHint').textContent = '';
-  if (visited) { A.sfx.knock(); await wait(reduced ? 200 : 1100); } else await wait(150);
-  $('#doorHint').textContent = KNOCK_HINT; armKnots();
-  say(visited ? 'door-ask-return' : 'door-ask');
+  $('#doorHint').textContent = ''; $('#door').classList.remove('asleep'); $('#door').classList.add('woken');
+  if (visited) { A.sfx.knock(); await wait(reduced ? 200 : 1100); } else await wait(reduced ? 100 : 500);
+  await Promise.race([say(visited ? 'door-ask-return' : 'door-ask'), wait(9000)]);
+  // the door answers: each rune flares in turn, and only then does a touch count as a knock
+  for (let i = 0; i < knots.length; i++) { knots[i].classList.add('ready'); if (!reduced) await wait(45); }
+  A.sfx.awake();
+  $('#doorHint').textContent = KNOCK_HINT; armKnots(); gate.armed = true;
 }
 
 // ---------------- The knock ----------------
@@ -149,7 +153,7 @@ const gate = {
   setting: params.has('knock'),
   locked: !!(LOCK && LOCK.hash) && !wasOpen,
   through: wasOpen,
-  seq: [], busy: false, wrong: 0, first: null, awake: false
+  seq: [], busy: false, wrong: 0, first: null, awake: false, armed: false
 };
 function armKnots() {
   $('#door').classList.add('knocking');
@@ -160,6 +164,7 @@ async function tapKnot(i) {
   if (!doorReady) { doorTap(); return; }
   if (state.inRoom || gate.busy || !(gate.locked || gate.setting)) { if (!gate.locked && !gate.setting) enter(); return; }
   if (gate.locked && !gate.setting && !gate.awake) { wakeGate(); return; }
+  if (gate.locked && !gate.setting && !gate.armed) return; // Ouldeon is still asking: not a knock yet
   A.unlock(); A.sfx.knot(i);
   const k = knots[i]; k.classList.remove('struck'); void k.getBBox(); k.classList.add('struck');
   gate.seq.push(i); pips();
@@ -171,7 +176,8 @@ async function tapKnot(i) {
   if (ok) {
     localStorage.setItem('lib-open', `${LOCK.hash.slice(0, 12)}|${Date.now()}`); gate.locked = false;
     seq.forEach((n, j) => setTimeout(() => knots[n].classList.add('chosen'), j * 160));
-    await wait(reduced ? 0 : 600); enter(); return;
+    $('#door').classList.add('granted'); A.sfx.granted();
+    await wait(reduced ? 0 : 1500); enter(); return;
   }
   gate.wrong++; A.sfx.shake();
   const d = $('#door'); d.classList.remove('refuse'); void d.offsetWidth; d.classList.add('refuse');
@@ -213,7 +219,7 @@ async function enter() {
   if (!gate.through) say(visited ? 'door-return' : 'door-first');
   $('#door').classList.add('opening');
   await wait(reduced ? 150 : gate.through ? 1100 : 1700);
-  $('#room').hidden = false; requestAnimationFrame(() => { $('#room').classList.add('in'); keeperHit(); }); setTimeout(keeperHit, 1200);
+  $('#room').hidden = false; requestAnimationFrame(() => { $('#room').classList.add('in'); layout(); }); setTimeout(layout, 1200);
   $('#door').classList.add('gone');
   drawBackShelves(); layout();
   if (gate.through && !toBook) say(welcome); // greeted as the room comes into view
@@ -759,7 +765,28 @@ function layout() {
   document.body.classList.toggle('tall', tall);
   document.body.classList.toggle('short', !tall && H < 520);
   sizeBook();
+  fitShelf(tall, sh);
   requestAnimationFrame(keeperHit);
+}
+// Ouldeon sits at the left of the shelf; on some screens (an iPad on its side) his painting reached over the first
+// book. The shelf slides right to clear him, and if there is not room for that, the books get smaller until it fits.
+function fitShelf(tall, sh) {
+  const root = document.documentElement, wrap = $('.shelfwrap'), k = $('#ouldeon');
+  root.style.setProperty('--shelfShift', '0px');
+  if (tall || !wrap || !k || !state.inRoom) return;
+  const kr = k.getBoundingClientRect(); if (!kr.width) return;
+  const body = kr.left + kr.width * 0.8 + 14; // his chair and elbow, with a little air
+  const sp = [...$('#books').querySelectorAll('.spine')]; if (!sp.length) return;
+  const L = sp[0].getBoundingClientRect().left, R = wrap.getBoundingClientRect().right, edge = innerWidth - 14;
+  const need = body - L; if (need <= 0) return;
+  const shift = Math.min(need, Math.max(0, edge - R));
+  root.style.setProperty('--shelfShift', `${Math.round(shift)}px`);
+  if (shift >= need) return;
+  const room = edge - body, width = R - L;
+  const f = Math.max(0.6, room / width);
+  root.style.setProperty('--spineH', `${Math.round(sh * f)}px`);
+  const L2 = sp[0].getBoundingClientRect().left, R2 = wrap.getBoundingClientRect().right;
+  root.style.setProperty('--shelfShift', `${Math.round(Math.max(0, Math.min(body - L2, edge - R2)))}px`);
 }
 // Ouldeon's painting overlaps the first book on some screens (an iPad on its side), so only the part of him
 // left of every book takes a touch: the books always answer to the whole of their spines

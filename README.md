@@ -182,3 +182,9 @@ the traits are Claude's drafts.
 - An eighth book: The Lost Reach (https://gunderse.github.io/wellon-lost-reach/), with the game's overview, tale, features, four heroes, four threats, four screenshots, the title painting and a minute of "Still Burning Strong". Its spine and cover are cut from the painted Library 14 sheet (art kit sheets/lib-14-books.png). Its four new lines show as captions until they are voiced.
 - On an upright phone the top shelf holds five games; any more join the lower shelf, ahead of the sealed books.
 - A spare plum-and-silver book from the same sheet waits in `art/lib/spine-spare.webp` and `cover-spare.webp`, unused until a game needs it.
+
+## v0.7.18 (27 Dec)
+- The door wakes on a first touch: Ouldeon asks for the knock, and only when he has finished do the runes flare in turn and start taking a knock, so the touch that woke the door is never counted as the first rune.
+- A right knock now sends light up both sides of the door's edge to meet at the keystone, and the whole outline blooms before the door opens, with its own chord.
+- On a wide screen where Ouldeon's painting reached over the first book (an iPad on its side), the shelf slides right to clear him, and shrinks a little if there is no room to slide.
+- The Adventure Begins is off the shelf for now (`shelved: false` in src/books.js brings it back when set to true or removed).

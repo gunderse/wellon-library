@@ -173,6 +173,19 @@ export const sfx = {
       o.type = 'sine'; o.frequency.value = base * m; env(g, t, 0.01, [0.16, 0.05, 0.025][k], 1.6 - k * 0.4);
       o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 2); });
   },
+  awake() { // the runes answer: a quiet rising shimmer that says the door is listening
+    if (!ctx) return; const t0 = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => { const t = t0 + k * 0.09; const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f; env(g, t, 0.02, 0.05, 1.4); o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 1.6); });
+  },
+  granted() { // a right knock: light runs round the door's edge with a warm, swelling chord
+    if (!ctx) return; const t0 = ctx.currentTime;
+    [261.63, 392, 523.25, 659.25, 783.99].forEach((f, k) => { const t = t0 + k * 0.12; const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = k < 2 ? 'triangle' : 'sine'; o.frequency.value = f; env(g, t, 0.25, [0.09, 0.07, 0.06, 0.045, 0.035][k], 1.9);
+      o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 2.3); });
+    const n = noise(1.4); const fl = ctx.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = 5000;
+    const g2 = ctx.createGain(); env(g2, t0 + 0.5, 0.4, 0.03, 0.9); n.connect(fl).connect(g2).connect(sfxBus); n.start(t0 + 0.5);
+  },
   knock() { // three raps of a knuckle on old oak
     if (!ctx) return; const t0 = ctx.currentTime;
     [0, 0.2, 0.42].forEach((dt, i) => { const t = t0 + dt;

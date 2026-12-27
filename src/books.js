@@ -1,7 +1,8 @@
 // The shelf. To add a game: one entry here, a plate in art/plates/, a preview in music/, and lines in lines.js.
 // Every description below is drawn from the game's own text and data (21 Dec 2026).
 const P = (k) => `art/portraits/${k}.webp`;
-export const BOOKS = [
+// A book with shelved: false stays out of the library for now (Eric, 27 Dec 2026: The Adventure Begins)
+const ALL = [
   {
     id: 'defend-the-realm', status: 'published', short: 'dtr',
     title: 'Defend the Realm', kind: 'Tower defense',
@@ -238,7 +239,7 @@ export const BOOKS = [
     leather: { base: '#3f4b52', dark: '#262f34', band: '#7a3424', tool: '#c9a45a', ink: '#1a1612' }, emblem: 'keep'
   },
   {
-    id: 'adventure-begins', status: 'sealed',
+    id: 'adventure-begins', status: 'sealed', shelved: false,
     title: 'The Adventure Begins', kind: 'First-person adventure',
     sealed: 'book-rpg-sealed',
     leather: { base: '#5a4330', dark: '#3e2e20', band: '#3a6a8c', tool: '#dcc6a0', ink: '#e8dcc4' }, emblem: 'seal'
@@ -250,3 +251,4 @@ export const BOOKS = [
     leather: { base: '#cdb99a', dark: '#a8916f', band: '#6b5236', tool: '#6b5236', ink: '#4a3a26' }, emblem: 'quill'
   }
 ];
+export const BOOKS = ALL.filter((b) => b.shelved !== false);
