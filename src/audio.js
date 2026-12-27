@@ -1,5 +1,5 @@
 // Music, voice and sound effects. Web Audio gain nodes so volume works on iPhone too.
-const MUSIC = 0.55, DUCKED = 0.18, PREVIEW = 0.5;
+const MUSIC = 0.55, DUCKED = 0.18, PREVIEW = 0.5, SFX_LEVEL = 0.55; // effects sit lower than they did (Eric, 27 Dec: a little loud)
 let ctx = null, master, musicBus, sfxBus, voiceBus;
 const prefs = JSON.parse(localStorage.getItem('lib-audio') || '{"music":true,"voice":true}');
 const save = () => localStorage.setItem('lib-audio', JSON.stringify(prefs));
@@ -9,7 +9,7 @@ function track(src, loop) {
   const el = new Audio(); el.src = src; el.loop = loop; el.preload = 'auto'; el.crossOrigin = 'anonymous';
   const node = ctx.createMediaElementSource(el); const g = ctx.createGain(); g.gain.value = 0;
   node.connect(g).connect(musicBus);
-  return { el, g };
+  return { el, g, src };
 }
 const bed = {}; let preview = null; const previews = {};
 
@@ -38,7 +38,7 @@ export function unlock() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.connect(ctx.destination);
   musicBus = ctx.createGain(); musicBus.gain.value = prefs.music ? MUSIC : 0; musicBus.connect(master);
-  sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+  sfxBus = ctx.createGain(); sfxBus.gain.value = SFX_LEVEL; sfxBus.connect(master);
   voiceBus = ctx.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
   for (const k in voiceRaw) decodeVoice(k);
   loadSfx();
@@ -59,16 +59,24 @@ export function playBed(src, { once = false } = {}) {
   const key = src;
   if (!bed[key]) bed[key] = track(src, !once);
   for (const k in bed) if (k !== key) { ramp(bed[k].g, 0, 1.5); }
-  const t = bed[key]; t.on = true; t.el.play().catch(() => {}); ramp(t.g, 1, 1.5);
+  const t = bed[key]; t.on = true;
+  // A book's music or the jukebox may already be playing (the room's theme starts a few seconds after the door
+  // opens): then the room waits silently and comes in when that music stops, so two songs never play at once.
+  if (preview || (juke.on && !juke.held)) return t;
+  t.el.play().catch(() => {}); ramp(t.g, 1, 1.5);
   return t;
+}
+// The room's music fades right out and stops while other music plays (Eric, 27 Dec: two songs at once).
+function hushBeds(time = 1.2) {
+  for (const k in bed) { const b = bed[k]; ramp(b.g, 0, time); setTimeout(() => { if (preview || (juke.on && !juke.held)) b.el.pause(); }, time * 1000 + 100); }
 }
 export function stopBed(src, time = 2) { if (bed[src]) ramp(bed[src].g, 0, time); }
 
 export function playPreview(src, start = 0) {
   if (!ctx) return;
-  for (const k in bed) ramp(bed[k].g, 0.12, 1.5);
+  hushBeds(1.2);
   holdJuke();
-  if (preview && preview !== src) ramp(previews[preview].g, 0, 1);
+  if (preview && preview !== src) { const old = previews[preview]; ramp(old.g, 0, 1); setTimeout(() => { if (preview !== old.src) old.el.pause(); }, 1100); }
   if (!previews[src]) previews[src] = track(src, true);
   const t = previews[src]; t.el.currentTime = start; t.el.play().catch(() => {}); ramp(t.g, PREVIEW / MUSIC, 1.5);
   preview = src;
@@ -78,7 +86,7 @@ export function stopPreview() {
   ramp(previews[preview].g, 0, 1.2); const p = previews[preview];
   setTimeout(() => p.el.pause(), 1400); preview = null;
   if (juke.held) { juke.held = false; resumeJuke(); return; }
-  for (const k in bed) if (bed[k].el.loop) ramp(bed[k].g, 1, 1.5);
+  for (const k in bed) if (bed[k].el.loop && bed[k].on) { bed[k].el.play().catch(() => {}); ramp(bed[k].g, 1, 1.5); }
 }
 
 // The jukebox: plays one track after another, in place of the room's music, until it is stopped.
@@ -99,17 +107,17 @@ export function jukePlay(i) {
   if (i !== juke.i) { juke.i = i; el.src = juke.list[i]; el.currentTime = 0; }
   juke.on = true; juke.held = false;
   if (preview) { ramp(previews[preview].g, 0, 0.8); const p = previews[preview]; setTimeout(() => p.el.pause(), 900); preview = null; }
-  for (const k in bed) ramp(bed[k].g, 0, 1.2);
+  hushBeds(1.2);
   el.play().catch(() => {}); ramp(juke.g, 1, 1.2); juke.onchange && juke.onchange();
 }
 export function jukeStop() {
   if (!ctx || !juke.el) return;
   juke.on = false; juke.held = false; ramp(juke.g, 0, 1); const el = juke.el; setTimeout(() => { if (!juke.on) el.pause(); }, 1100);
-  if (!preview) for (const k in bed) if (bed[k].el.loop) ramp(bed[k].g, 1, 1.5);
+  if (!preview) for (const k in bed) if (bed[k].el.loop && bed[k].on) { bed[k].el.play().catch(() => {}); ramp(bed[k].g, 1, 1.5); }
   juke.onchange && juke.onchange();
 }
 function holdJuke() { if (juke.on && juke.el) { juke.held = true; ramp(juke.g, 0, 1); const el = juke.el; setTimeout(() => { if (juke.held) el.pause(); }, 1100); } }
-function resumeJuke() { if (!juke.on || !juke.el) return; for (const k in bed) ramp(bed[k].g, 0, 1); juke.el.play().catch(() => {}); ramp(juke.g, 1, 1.5); }
+function resumeJuke() { if (!juke.on || !juke.el) return; hushBeds(1); juke.el.play().catch(() => {}); ramp(juke.g, 1, 1.5); }
 export function jukeSeek(f) { if (juke.el && juke.el.duration) juke.el.currentTime = f * juke.el.duration; }
 export const jukeState = () => ({ i: juke.i, on: juke.on, held: juke.held, t: juke.el ? juke.el.currentTime : 0, d: juke.el && isFinite(juke.el.duration) ? juke.el.duration : 0 });
 
