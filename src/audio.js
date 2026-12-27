@@ -41,6 +41,7 @@ export function unlock() {
   sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
   voiceBus = ctx.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
   for (const k in voiceRaw) decodeVoice(k);
+  loadSfx();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ctx.suspend(); else ctx.resume();
   });
@@ -156,7 +157,7 @@ export function stopVoice(keepLevel) {
 export const audioPrefs = () => ({ ...prefs });
 export function toggle(which) { prefs[which] = !prefs[which]; save(); setMusicLevel(0.3); if (which === 'voice' && !prefs.voice) stopVoice(); return prefs[which]; }
 
-// ---- Sound effects, made in code ----
+// ---- Sound effects, made in code (the fallback while Eric's sounds load) ----
 function noise(dur) {
   const b = ctx.createBuffer(1, Math.max(1, ctx.sampleRate * dur | 0), ctx.sampleRate);
   const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -166,7 +167,7 @@ function env(g, t0, a, peak, rel) {
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + rel);
 }
-export const sfx = {
+const synth = {
   knot(i) { // a soft bell for each rune: each rings one note of a pentatonic scale, so any three in a row sound well together
     if (!ctx) return; const t = ctx.currentTime; const base = RUNE_NOTES[i % 12];
     [1, 2.01, 3.02].forEach((m, k) => { const o = ctx.createOscillator(); const g = ctx.createGain();
@@ -224,10 +225,10 @@ export const sfx = {
   thud() {
     if (!ctx) return; const t = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
     o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.25); env(g, t, 0.005, 0.45, 0.3);
-    o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 0.4); sfx.slide();
+    o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 0.4); synth.slide();
   },
   seal() {
-    if (!ctx) return; sfx.thud(); const t = ctx.currentTime; const n = noise(1.6); const f = ctx.createBiquadFilter();
+    if (!ctx) return; synth.thud(); const t = ctx.currentTime; const n = noise(1.6); const f = ctx.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(6000, t + 1.4);
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 1.3);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); n.connect(f).connect(g).connect(sfxBus); n.start(t);
@@ -237,4 +238,45 @@ export const sfx = {
       const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; env(g, t + i * 0.09, 0.005, 0.2, 0.07);
       n.connect(f).connect(g).connect(sfxBus); n.start(t + i * 0.09); }
   }
+};
+
+// ---- Eric's sound effects (27 Dec), from the art kit's export/sfx: fetched once sound is unlocked; until one is
+// ready, the made-in-code sound above plays in its place.
+const SFX = ["library/rune-1", "library/rune-2", "library/rune-3", "library/rune-4", "library/rune-5", "library/runes-wake", "library/granted", "library/knock", "library/wrong", "library/book-slide", "library/book-close", "ui/quill", "ui/page-turn", "ui/seal", "keys/door-creak"];
+const bufs = new Map(); let sfxLoading = false;
+function loadSfx() {
+  if (sfxLoading || !ctx) return; sfxLoading = true;
+  for (const n of SFX) fetch(`sfx/${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((ab) => ab && new Promise((ok) => ctx.decodeAudioData(ab, ok, () => ok(null)))).then((b) => { if (b) bufs.set(n, b); }).catch(() => {});
+}
+const lastAt = new Map();
+function snd(name, { vol = 1, rate = 1, gap = 0.05 } = {}) {
+  if (!ctx) return true;
+  loadSfx();
+  const b = bufs.get(name); if (!b) return false;
+  const now = ctx.currentTime; if (now - (lastAt.get(name) || -9) < gap) return true; lastAt.set(name, now);
+  const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
+  const g = ctx.createGain(); g.gain.value = vol; s.connect(g).connect(sfxBus); s.start(now);
+  return true;
+}
+// The five rune bells are C, D, E, G and A in one octave; each rune plays the bell of its own note, an octave up or
+// down where it needs to be.
+const BELL = { 261.63: 1, 293.66: 2, 329.63: 3, 392: 4, 440: 5 };
+function runeBell(i) {
+  const f = RUNE_NOTES[i % 12];
+  for (const [base, k] of Object.entries(BELL)) for (const oct of [0.5, 1, 2]) if (Math.abs(base * oct - f) < 1.5) return snd(`library/rune-${k}`, { rate: oct, vol: 0.8, gap: 0 });
+  return false;
+}
+export const sfx = {
+  knot(i) { runeBell(i) || synth.knot(i); },
+  awake() { snd('library/runes-wake', { vol: 0.8 }) || synth.awake(); },
+  granted() { snd('library/granted') || synth.granted(); },
+  knock() { snd('library/knock') || synth.knock(); },
+  quill() { snd('ui/quill', { vol: 0.8 }) || synth.quill(); },
+  door() { snd('keys/door-creak') || synth.door(); },
+  slide() { snd('library/book-slide', { vol: 0.35, gap: 0.25 }) || synth.slide(); },
+  page() { snd('ui/page-turn', { vol: 0.8 }) || synth.page(); },
+  thud() { snd('library/book-close') || synth.thud(); },
+  seal() { snd('ui/seal') || synth.seal(); },
+  shake() { snd('library/wrong') || synth.shake(); },
 };
