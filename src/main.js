@@ -8,7 +8,7 @@ import { LOCK } from './lock.js';
 import { HERO_BOOK, SHEETS, ABILITIES } from './heroes.js';
 import { check as checkKnock, make as makeKnock } from './knock.js';
 
-export const VERSION = '0.7.20';
+export const VERSION = '0.7.21';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visited = localStorage.getItem('lib-visited') === '1';
@@ -313,7 +313,7 @@ function buildShelf() {
     el.setAttribute('aria-label', b.status === 'sealed' ? `${b.title}, sealed` : `Open ${b.title}`);
     el.style.setProperty('--fs', Math.min(0.052, 0.5 / (b.title.length * 0.53)).toFixed(4));
     el.innerHTML = spineMarkup(b);
-    el.addEventListener('pointerenter', () => { if (!state.open) A.sfx.slide(); });
+    el.addEventListener('pointerenter', () => { if (!state.open) A.sfx.touch(); });
     el.addEventListener('click', () => (b.status === 'sealed' ? sealed(el, b) : openBook(b.id)));
     shelf.appendChild(el);
   });
@@ -322,7 +322,7 @@ function buildShelf() {
   tome.className = 'spine published ledger'; tome.dataset.id = 'heroes'; tome.setAttribute('aria-label', 'Open The Heroes of Wellon');
   tome.style.setProperty('--w', '0.82'); tome.style.setProperty('--h', '0.97');
   tome.innerHTML = spineMarkup(HERO_BOOK);
-  tome.addEventListener('pointerenter', () => { if (!state.open) A.sfx.slide(); });
+  tome.addEventListener('pointerenter', () => { if (!state.open) A.sfx.touch(); });
   tome.addEventListener('click', () => openBook('heroes'));
   shelf.appendChild(tome);
   // Ouldeon's inkwell: every visitor signs in, so touching the quill brings someone by
@@ -627,7 +627,7 @@ function openBook(id) {
     book.style.setProperty('--from', `translate(${dx}px, ${dy}px) scale(${Math.max(0.08, s.height / r.height * 0.9)}) rotateY(70deg)`);
   }
   requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('show')));
-  A.sfx.slide(); setTimeout(() => A.sfx.thud(), reduced ? 0 : 520); setTimeout(() => A.sfx.page(), reduced ? 0 : (flip ? 1300 : 780));
+  A.sfx.lift(); setTimeout(() => A.sfx.open(), reduced ? 0 : 520); setTimeout(() => A.sfx.page(), reduced ? 0 : (flip ? 1300 : 780));
   state.song = null;
   if (b.preview) A.playPreview(b.preview);
   const n = (state.opens[id] = (state.opens[id] || 0) + 1);
@@ -703,7 +703,7 @@ function closeBook() {
   if (state.kbd) $(`.spine[data-id="${id}"]`)?.focus({ preventScroll: true });
 }
 async function begin(b) {
-  A.sfx.seal(); $('#book .begin').classList.add('pressed');
+  A.sfx.begin(); $('#book .begin').classList.add('pressed');
   $('#flare').classList.remove('go'); void $('#flare').offsetWidth; $('#flare').classList.add('go');
   sessionStorage.setItem('lib-left', b.id);
   const spoken = say(b.begin, { cut: true });
@@ -836,7 +836,7 @@ addEventListener('keydown', (e) => {
   if (state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const st = $('#book').classList.contains('single') ? 1 : 2; showPage(state.page + (e.key === 'ArrowRight' ? st : -st)); return; }
   if (!state.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const s = [...document.querySelectorAll('.spine')]; const i = s.indexOf(document.activeElement);
-    const n = s[(i + (e.key === 'ArrowRight' ? 1 : -1) + s.length) % s.length]; n.focus(); A.sfx.slide();
+    const n = s[(i + (e.key === 'ArrowRight' ? 1 : -1) + s.length) % s.length]; n.focus(); A.sfx.touch();
   }
 });
 function hud() {
@@ -914,7 +914,7 @@ $('#stair').addEventListener('click', () => { activity(); A.unlock(); say('stair
 // Alance, Ouldeon's bird, takes a short turn round the room when touched
 function alanceFly() {
   const a = $('#alance'); if (a.classList.contains('flying')) return;
-  A.unlock(); A.sfx.slide(); a.classList.add('flying'); setTimeout(() => a.classList.remove('flying'), reduced ? 300 : 2600);
+  A.unlock(); A.sfx.wings(); a.classList.add('flying'); setTimeout(() => a.classList.remove('flying'), reduced ? 300 : 2600);
 }
 $('#alance').addEventListener('click', () => { activity(); const was = $('#alance').classList.contains('flying'); alanceFly(); if (!was && state.inRoom && !state.open) say('alance'); });
 // A touch before the runes have woken unlocks sound at once and is kept, then acted on when the door is ready

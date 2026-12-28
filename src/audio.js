@@ -250,7 +250,9 @@ const synth = {
 
 // ---- Eric's sound effects (27 Dec), from the art kit's export/sfx: fetched once sound is unlocked; until one is
 // ready, the made-in-code sound above plays in its place.
-const SFX = ["library/rune-1", "library/rune-2", "library/rune-3", "library/rune-4", "library/rune-5", "library/runes-wake", "library/granted", "library/knock", "library/wrong", "library/book-slide", "library/book-close", "ui/quill", "ui/page-turn", "ui/seal", "keys/door-creak"];
+const SFX = ["library/rune-1", "library/rune-2", "library/rune-3", "library/rune-4", "library/rune-5", "library/runes-wake", "library/granted", "library/knock", "library/wrong", "library/book-slide", "library/book-close", "ui/quill", "ui/page-turn", "ui/seal", "keys/door-creak",
+  // Eric's village set (27 Dec): wings for Alance, leather for the books, an oak door for stepping into a tale
+  "birds/wingbeats", "books/leather-journal-pick-up", "books/leather-tome-pick-up", "books/leather-open", "books/leather-close", "doors/wood-oak-open"];
 const bufs = new Map(); let sfxLoading = false;
 function loadSfx() {
   if (sfxLoading || !ctx) return; sfxLoading = true;
@@ -258,13 +260,15 @@ function loadSfx() {
     .then((ab) => ab && new Promise((ok) => ctx.decodeAudioData(ab, ok, () => ok(null)))).then((b) => { if (b) bufs.set(n, b); }).catch(() => {});
 }
 const lastAt = new Map();
-function snd(name, { vol = 1, rate = 1, gap = 0.05 } = {}) {
+function snd(name, { vol = 1, rate = 1, gap = 0.05, max = 0 } = {}) {
   if (!ctx) return true;
   loadSfx();
   const b = bufs.get(name); if (!b) return false;
   const now = ctx.currentTime; if (now - (lastAt.get(name) || -9) < gap) return true; lastAt.set(name, now);
   const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
   const g = ctx.createGain(); g.gain.value = vol; s.connect(g).connect(sfxBus); s.start(now);
+  // max: stop after this many seconds with a short fade (a long recording used for a brief touch)
+  if (max && max < b.duration) { g.gain.setValueAtTime(vol, now + max - 0.12); g.gain.linearRampToValueAtTime(0, now + max); s.stop(now + max + 0.02); }
   return true;
 }
 // The five rune bells are C, D, E, G and A in one octave; each rune plays the bell of its own note, an octave up or
@@ -284,7 +288,14 @@ export const sfx = {
   door() { snd('keys/door-creak') || synth.door(); },
   slide() { snd('library/book-slide', { vol: 0.35, gap: 0.25 }) || synth.slide(); },
   page() { snd('ui/page-turn', { vol: 0.8 }) || synth.page(); },
-  thud() { snd('library/book-close') || synth.thud(); },
+  thud() { snd('books/leather-close', { vol: 0.8 }) || snd('library/book-close') || synth.thud(); },
+  // A fingertip on a leather spine as the pointer passes over a book
+  touch() { snd('books/leather-journal-pick-up', { vol: 0.32, gap: 0.25, max: 0.45 }) || snd('library/book-slide', { vol: 0.35, gap: 0.25 }) || synth.slide(); },
+  // Taking a book down and opening its cover
+  lift() { snd('books/leather-tome-pick-up', { vol: 0.6 }) || snd('library/book-slide', { vol: 0.35 }) || synth.slide(); },
+  open() { snd('books/leather-open', { vol: 0.8 }) || snd('library/book-close') || synth.thud(); },
+  wings() { snd('birds/wingbeats', { vol: 0.7, max: 2.6 }) || synth.slide(); },
+  begin() { snd('doors/wood-oak-open', { vol: 0.8 }) || snd('ui/seal') || synth.seal(); },
   seal() { snd('ui/seal') || synth.seal(); },
   shake() { snd('library/wrong') || synth.shake(); },
 };
