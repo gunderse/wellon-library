@@ -251,15 +251,17 @@ const synth = {
 // ---- Eric's sound effects (27 Dec), from the art kit's export/sfx: fetched once sound is unlocked; until one is
 // ready, the made-in-code sound above plays in its place.
 const SFX = ["library/rune-1", "library/rune-2", "library/rune-3", "library/rune-4", "library/rune-5", "library/runes-wake", "library/granted", "library/knock", "library/wrong", "library/book-slide", "library/book-close", "ui/quill", "ui/page-turn", "ui/seal", "keys/door-creak",
-  // Eric's village set (27 Dec): wings for Alance, leather for the books, an oak door for stepping into a tale
-  "birds/wingbeats", "books/leather-journal-pick-up", "books/leather-tome-pick-up", "books/leather-open", "books/leather-close", "doors/wood-oak-open"];
+  // Eric's village set (27 Dec): leather for taking a book down and shutting it
+  "books/leather-tome-pick-up", "books/leather-close",
+  // Eric's batch 9 (27 Dec), made for the library: Alance's wings, a fingertip on a spine, a cover opening, a tale beginning
+  "library/alance-wings", "library/book-touch", "library/book-open", "library/begin"];
 const bufs = new Map(); let sfxLoading = false;
 function loadSfx() {
   if (sfxLoading || !ctx) return; sfxLoading = true;
   for (const n of SFX) fetch(`sfx/${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null))
     .then((ab) => ab && new Promise((ok) => ctx.decodeAudioData(ab, ok, () => ok(null)))).then((b) => { if (b) bufs.set(n, b); }).catch(() => {});
 }
-const lastAt = new Map();
+const lastAt = new Map(); let fannedAt = -9;
 function snd(name, { vol = 1, rate = 1, gap = 0.05, max = 0 } = {}) {
   if (!ctx) return true;
   loadSfx();
@@ -287,15 +289,16 @@ export const sfx = {
   quill() { snd('ui/quill', { vol: 0.8 }) || synth.quill(); },
   door() { snd('keys/door-creak') || synth.door(); },
   slide() { snd('library/book-slide', { vol: 0.35, gap: 0.25 }) || synth.slide(); },
-  page() { snd('ui/page-turn', { vol: 0.8 }) || synth.page(); },
+  page() { if (ctx && ctx.currentTime - fannedAt < 1.5) return; snd('ui/page-turn', { vol: 0.8 }) || synth.page(); },
   thud() { snd('books/leather-close', { vol: 0.8 }) || snd('library/book-close') || synth.thud(); },
   // A fingertip on a leather spine as the pointer passes over a book
-  touch() { snd('books/leather-journal-pick-up', { vol: 0.32, gap: 0.25, max: 0.45 }) || snd('library/book-slide', { vol: 0.35, gap: 0.25 }) || synth.slide(); },
+  touch() { snd('library/book-touch', { vol: 0.45, gap: 0.25 }) || snd('library/book-slide', { vol: 0.35, gap: 0.25 }) || synth.slide(); },
   // Taking a book down and opening its cover
   lift() { snd('books/leather-tome-pick-up', { vol: 0.6 }) || snd('library/book-slide', { vol: 0.35 }) || synth.slide(); },
-  open() { snd('books/leather-open', { vol: 0.8 }) || snd('library/book-close') || synth.thud(); },
-  wings() { snd('birds/wingbeats', { vol: 0.7, max: 2.6 }) || synth.slide(); },
-  begin() { snd('doors/wood-oak-open', { vol: 0.8 }) || snd('ui/seal') || synth.seal(); },
+  // The cover lifts and its pages fan, so the page turn that follows an opening is left out
+  open() { if (snd('library/book-open', { vol: 0.8 })) { if (ctx) fannedAt = ctx.currentTime; } else if (!snd('library/book-close')) synth.thud(); },
+  wings() { snd('library/alance-wings', { vol: 0.75 }) || synth.slide(); },
+  begin() { snd('library/begin', { vol: 0.8 }) || snd('ui/seal') || synth.seal(); },
   seal() { snd('ui/seal') || synth.seal(); },
   shake() { snd('library/wrong') || synth.shake(); },
 };
